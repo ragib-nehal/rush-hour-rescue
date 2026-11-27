@@ -1,0 +1,13 @@
+# Godot 4
+.godot/
+*.translation
+export.cfg
+export_credentials.cfg
+
+# Builds
+build/
+*.zip
+
+# macOS / misc
+.DS_Store
+.env
