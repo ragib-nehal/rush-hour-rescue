@@ -3,7 +3,7 @@ config_version=5
 
 [application]
 
-config/name="NYC Flyer (working title)"
+config/name="Rush Hour Rescue"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [display]
