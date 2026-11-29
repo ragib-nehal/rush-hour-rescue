@@ -1,5 +1,6 @@
 extends Node2D
-## Test bed for the core loop (temporary main scene until Step 8 adds menus):
+## Test bed for the core loop (the real game is scenes/main.tscn since Step 8;
+## this one stays for headless tests):
 ## hold `fly` to start; the Spawner places zappers and civilians. Tune the
 ## Player's and Spawner's exported values in the Inspector / Remote tree.
 

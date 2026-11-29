@@ -1,6 +1,6 @@
 ---
 name: project-docs-state
-description: What the docs already cover and which gaps recur for Rush Hour Rescue (as of 2026-11-29, after Step 7)
+description: What the docs already cover and which gaps recur for Rush Hour Rescue (as of 2026-11-29, after Step 8)
 metadata:
   type: project
 ---
@@ -25,3 +25,7 @@ Update 2026-11-29 (round 2): DEVLOG "Step 6 follow-up" has a "Round 2" subsectio
 Update 2026-11-29 (round 3): DEVLOG Step 6 follow-up has the game-tester light run (PASS WITH NOTES, before round 3) and a "Round 3" subsection. PLAYTESTING has Session 4 (self) + rows 7 (MEW label), 8 (taxi grab zone 62x70 offset -15), 9 (recovery_boost 2.0), 10 (grab radii 19-20/25); row 5 speed CONFIRMED. Open TODO(ask): dog "BARK!" vs "WOOF!". Rows 3, 7-10 still need hands-on result + commit hash; game-tester not run on round 3; taxi rescue and zapper kills untested by game-tester.
 
 Update 2026-11-29 (Step 7): Step 6 + all follow-ups committed as 6f5f7ee (PLAYTESTING rows 3-10 and session headers now cite it). WOOF TODO closed ("keep woof"). DEVLOG has a Step 7 entry (ramp table before/start/end, beam track/lock/fire, fairness, game-tester PASS); Step 7 is uncommitted on 6f5f7ee, fill hash next run. No PLAYTESTING row for Step 7 (no hands-on yet; warning-line visibility fix came from a screenshot review = DEVLOG tuning). PLAN.md Step 7 speed line annotated. Open TODO(ask): hands-on Step 7 Check. Results for rows 3, 6-10 still pending.
+
+Update 2026-11-29 (Step 8): Step 7 is committed as 29261c0 (DEVLOG fixed). DEVLOG has a Step 8 entry (main scene loop, GameUI screens, rescue popup, shake/flash, delta-countdown challenge, game-tester PASS WITH NOTES). Step 8 is uncommitted on 29261c0, fill hash next run. CREDITS AI row + Public Pixel row cover Step 8. Checklist: concept 3 now ✅, concept 7 🟡 (was ❌). No PLAYTESTING row (no hands-on). PLAN.md Step 8 has a status line. Open TODO(ask): why screens built in code; hands-on Step 8 Check (relaunch persistence, NEW BEST!, shake feel, Quit, focus). Still no audio in game.
+
+Update 2026-11-29 (Step 9 partial): DEVLOG has a Step 9 entry (web export, OneDrive "web 2" rename challenge, local Chromium test, save persists after reload). The Step 8 hands-on TODO is closed (Session 6). Step 8 is still uncommitted on 29261c0. The itch.io draft was deferred by the user's choice, so the checklist jam rows stay ❌/🟡. Still open: the itch upload, the incognito test, an outside player, audio, and TODO(ask) on screens built in code.

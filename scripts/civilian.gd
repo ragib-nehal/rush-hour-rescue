@@ -8,7 +8,8 @@ extends ScrollingObject
 ## Set `kind` before adding to the tree (the Spawner does this). An empty
 ## kind picks a random person.
 
-signal rescued
+## Emitted on rescue with the points earned and where it happened (for popups).
+signal rescued(points: int, at: Vector2)
 
 ## Every rescue-target type. `size` is the hit area: a circle of radius
 ## size.x when size.y == 0, otherwise a rectangle of that full size,
@@ -167,6 +168,7 @@ func _on_body_entered(other: Node2D) -> void:
 	if not GameManager.is_playing():
 		return
 	_rescued = true
-	GameManager.rescue(KINDS[kind].get("points", 1))
-	rescued.emit()
+	var points: int = KINDS[kind].get("points", 1)
+	GameManager.rescue(points)
+	rescued.emit(points, global_position + body.position)
 	queue_free()

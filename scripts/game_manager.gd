@@ -24,6 +24,9 @@ var state: State = State.MENU
 var score := 0
 var elapsed := 0.0  # hidden survival timer, drives difficulty
 
+## Set by Restart so the reloaded main scene skips the title screen.
+var skip_title := false
+
 var best_score := 0
 var runs_played := 0
 var total_rescued := 0

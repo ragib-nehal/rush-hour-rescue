@@ -84,10 +84,12 @@ Each step ends with something you can run and check, and gets its own commit.
    - Game Over screen: score, "NEW BEST!", Restart (Space works), and Main Menu. Inputs are ignored for 0.5 s so a held Space doesn't skip the screen.
    - Save the high score, runs played, and total rescued.
    - *Check:* the full loop works, and the best score persists across relaunches.
+   - *(Status 2026-11-29: built, uncommitted; game-tester PASS WITH NOTES. Relaunch check passed in my hands-on test, see PLAYTESTING Session 6.)*
 9. **Web build and itch.io draft**
    - Export to `build/web/` (which is gitignored) and test on a local server.
    - Upload a draft to itch.io as browser-playable, with an integer-multiple viewport of 960×540 (2× the 480×270 internal size) and fullscreen enabled. *(Changed 2026-11-28 from 1280×720.)*
    - *Check:* the game plays in an incognito window, and the high score persists after a reload.
+   - *(Status 2026-11-29: partial. Web export plus local Chromium test passed: 0 console errors, and the save persists across a reload. The itch.io draft and incognito test are deferred by my choice. See DEVLOG Step 9.)*
 
 **Phase 1 is done when** a stranger can open the itch link, learn how to play, play, and restart without help.
 

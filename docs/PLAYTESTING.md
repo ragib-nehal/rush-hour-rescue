@@ -132,3 +132,11 @@ The brief doesn't say who has to playtest or how many sessions are needed. The r
 - "the lasers feel fair, gives player enough time to react"
 
 **Result:** Step 7 Check passed on fairness and reaction time; no tuning change needed.
+
+### Session 6: 2026-11-29 (self-playtest)
+**Tester:** me (developer) | **Build:** Step 8 working tree (menus, HUD, saving) | **Device:** Godot editor, laptop
+
+**Quotes (my notes):**
+- "start screen looks great, instructions are on point, the game buttons work, score is stil saved which is great, new effects for saving civilians and for crashing is gret. The game over screen looks good as well"
+
+**Result:** Step 8 Check passed: the full loop works (title, How to Play, play, game over, restart/menu buttons), and the best score persisted across a relaunch. Rescue popups and the crash shake/flash read well. No changes needed.

@@ -407,7 +407,7 @@ Round-2 values were measured in a headless 2-minute run.
 
 ## 2026-11-29: Phase 1 Step 7, difficulty ramp and alien beams
 
-**Built** (uncommitted, on `6f5f7ee`):
+**Built** (committed as `29261c0`, "Phase 1 Step 7: difficulty ramp and alien beams"):
 - **Alien beam** (`scenes/alien_beam.tscn`, `scripts/alien_beam.gd`, all code-drawn, no art asset). A small saucer slides in at the right edge with a red "!" sign. Phases:
   - **TRACK:** a dashed red warning line follows the hero's height for the first 45% of the warning (`track_share` 0.45, `track_speed` 6).
   - **LOCK:** the line stops following and blinks faster.
@@ -445,3 +445,58 @@ Round-2 values were measured in a headless 2-minute run.
 **Screenshots:** `docs/screenshots/2026-11-29_alien_beam_warning.png` (warning line), `docs/screenshots/2026-11-29_alien_beam_fire.png` (beam firing)
 
 **Plan deviation:** PLAN.md Step 7 said 320 → 720 px/s over 2 minutes. The real curve is 220 → 650 px/s over 180 s after my Session 2 and 3 playtests. I annotated PLAN.md.
+
+## 2026-11-29: Phase 1 Step 8, menus, HUD and saving
+
+**Built** (uncommitted, on `29261c0`; Claude Code wrote it to my PLAN.md Step 8 spec after my go-ahead "start step 8"):
+- **Main scene:** `scenes/main.tscn` is now `run/main_scene` in `project.godot`. `scripts/main.gd` runs the loop: Title → Ready (the hero hovers, "HOLD SPACE OR CLICK TO FLY" blinks) → the first fly press starts the run → Playing → death → Game Over 0.8 s later (`GAME_OVER_DELAY`) → Restart or Main Menu. `scenes/test_player.tscn` is kept only for headless tests.
+- **Restart and Main Menu reload the scene**, which clears every zapper, civilian and beam in one go. A new `GameManager.skip_title` flag (`scripts/game_manager.gd`) makes Restart skip the title and go straight to Ready.
+- **Screens** (`scripts/game_ui.gd`, a `CanvasLayer` with class `GameUI`): every screen is built in code with one theme and the Public Pixel font.
+  - Title: "RUSH HOUR / RESCUE", Play, How to Play, Quit (hidden on the web build via `OS.has_feature("web")`), and a line with best score, runs played and total saved.
+  - How to Play screen.
+  - HUD: "SAVED n" (scale + green pop on each rescue) and "BEST n".
+  - Pause: Resume / Restart / Main Menu, opened with Esc or P.
+  - Game Over: PEOPLE SAVED, a blinking "NEW BEST!", BEST, Restart / Main Menu. Buttons are locked for 0.5 s (`INPUT_LOCK`) so a held Space can't skip the screen; after the lock, Space restarts.
+- **Rescue feedback** (`scripts/rescue_popup.gd`): a floating "+1" (green `9dff4a`, 8 px) or "+2" (yellow `ffd23f`, 16 px) that rises 18 px over 0.7 s, plus a `CPUParticles2D` sparkle burst at the rescue spot. `civilian.gd`'s `rescued` signal now carries `(points, at)` so the popup knows what to show and where.
+- **Death feedback:** Camera2D shake (4 px for 0.35 s) plus a white flash.
+- **Saving:** best score, runs played and total rescued were already saved to `user://save.cfg` with `ConfigFile` (Step 1). Step 8 shows them on the title and Game Over screens.
+
+**Design decisions:**
+- Restart reloads the whole scene instead of clearing nodes one by one, so no leftover hazard can survive into the next run.
+- The "+2" popup is bigger and yellow (the taxi colour) so the riskier rescues feel worth more.
+- `READY_DELAY` 0.15 s: the Play press can't also count as the first fly press that starts the run.
+- TODO(ask): why build all screens in code (one theme) rather than as separate `.tscn` scenes?
+
+**Challenge:** the Ready input lock first used wall-clock time. Under the headless test runner's fixed fps, wall-clock time and game time don't match, so the lock broke the test. I switched it to a countdown that subtracts `delta` each frame, so it follows game time everywhere.
+
+**Testing:**
+- Headless smoke test: the whole loop passed.
+- game-tester: **PASS WITH NOTES**. All items passed: title, Play → Ready, Space starts, rescue popup + score, Esc pause/resume, Resume button, Game Over shows the score, Space ignored during the 0.5 s lock, Space restart into Ready with an empty World, Main Menu back to title, saved values correct. `save.cfg` was backed up and restored byte-identical.
+- Known cosmetic issue: on the title the hovering hero slightly overlaps the subtitle line.
+- Hands-on check done (PLAYTESTING Session 6): the full loop, buttons, rescue and crash effects, and the best score persisting across a relaunch all passed. Quit being hidden on web was confirmed in Step 9.
+
+**Screenshots:** `docs/screenshots/2026-11-29_step8_title.png`, `2026-11-29_step8_howto.png`, `2026-11-29_step8_hud_popup.png`, `2026-11-29_step8_pause.png`, `2026-11-29_step8_gameover.png`
+
+**Plan deviation:** none in scope. Sound is not in yet, so the audio part of "feedback" is still open (CREDITS audio table is still empty).
+
+## 2026-11-29: Phase 1 Step 9 (partial), web build and local test
+
+**Built** (Step 8 is still uncommitted on `29261c0`; `build/` is gitignored):
+- Exported with `godot --headless --export-release "Web" build/web/index.html`, using the existing Web preset (Compatibility renderer, thread support off). No export errors or warnings.
+- Output: `index.html`, `index.js`, `index.wasm` (~39.5 MB), `index.pck` (~216 KB), icons and audio worklets.
+- Added an empty `build/.gdignore` so Godot never imports the build folder.
+
+**Decision:** I chose to only build and test locally for now and hold off on the itch.io draft upload ("dont run the itch draft just build and test for now").
+
+**Challenge:** I deleted and recreated `build/web` inside the OneDrive folder. OneDrive treated it as a sync conflict and renamed it to `web 2`, so the second export failed with "Target folder does not exist". I fixed it by renaming the folder back and exporting into the existing folder without deleting it first. Lesson: don't delete and recreate build folders inside OneDrive.
+
+**Testing** (Chromium via Playwright, local `python http.server`, 960×540 window = 2× the internal resolution):
+- The game loads. Console: 0 errors, 0 warnings (WebGL 2.0, single-threaded build).
+- The title renders crisply, and Quit is hidden on web as intended.
+- Played runs with Space: rescues scored, death, and Game Over showed PEOPLE SAVED: 2, BEST: 3.
+- After a page reload the title showed BEST 3, RUNS 2, SAVED 5, so the save persists in browser storage (IndexedDB).
+- Cleanup: a tester scratch script, `build/t8.gd` (gitignored), was moved out of the project.
+
+**Screenshots:** `docs/screenshots/2026-11-29_web_title.png`, `2026-11-29_web_gameover.png`, `2026-11-29_web_reload_saved.png`
+
+**Still open for Step 9:** the itch.io draft upload (deferred by my choice), the incognito test on itch, and an outside player trying the web build without help.
