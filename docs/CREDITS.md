@@ -11,6 +11,7 @@ This file is the source for GDD section 10. The assignment requires that signifi
 | *Planned:* civilian sprites (2–4 variants, 24×32, waving) | **AI-generated with ChatGPT (OpenAI)** from prompt #5, then cleaned up with `tools/art/depixel.py` like the hero | Generated for this project | originals will go in `docs/art/generated/` | Civilians to rescue (replaces the planned GrafxKid recolor). Fill in the file names once they're in `assets/sprites/`. |
 
 The mothership is drawn in code (`scripts/mothership.gd`), so it has no art credit. The UFO Boss Set is not used for it.
+The zapper laser beam is also drawn in code (`scripts/zapper.gd`). The UFO Set's `laser_beam.png` is not used; only the ChatGPT `zapper_emitter.png` is.
 
 Third-party packs downloaded for possible use are listed in `docs/art/README.md`. Each one moves into this table once the game actually uses it.
 

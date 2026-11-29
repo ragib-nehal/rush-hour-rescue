@@ -195,3 +195,38 @@ A dated record of decisions, challenges, and tuning changes. It feeds into GDD s
 - Logged as Session 1 in `docs/PLAYTESTING.md` (self-playtest).
 
 **Screenshots:** `docs/screenshots/2026-11-28_hero_size_fix.png` (4× zoom). The top row is before: holding fly on the left, released on the right. The bottom row is after the fix, with the same two states now the same size.
+
+## 2026-11-28: Phase 1 Step 4, zapper lasers
+
+**What was built:**
+- **Zapper** (`scenes/zapper.tscn`, `scripts/zapper.gd`): a laser beam between two emitters, which use the ChatGPT `zapper_emitter.png` (turned so its long axis follows the beam; the second one is flipped).
+- **Length and angle are configurable** (`@export length`, `angle_deg`, plus `configure()` for spawners). 0°, 90° and ±45° all work.
+- **The beam is drawn in code:** a 4 px pink beam (`#ff3fa8`) with a 2 px bright core (`#fff0fa`) and a magenta glow that pulses between about 6.75 and 9 px wide.
+- **Hitbox** (`Area2D` built in `_build_hitbox()`): a 4 px-thick rectangle along the beam plus a 6 px-radius circle on each emitter. Touching it calls `Player.die()`.
+- **Behaviour:** zappers scroll left at `GameManager.scroll_speed()`, stop moving on game over (like the background), and free themselves once they are 24 px past the left edge.
+- **Death fall** (`scripts/player.gd`): when hit, the hero gets a small upward pop (velocity y = -60 px/s), then falls under gravity (capped at 1.5× max fall speed, 450 px/s) and stops on the street.
+- **Temporary test launcher** in `scripts/test_player.gd`: a random zapper every 1.6 s, length 60–110 px, angle picked from 0°/90°/±45°, placed fully between the ceiling and the sidewalk, drawn behind the hero. Step 6's distance-based spawner replaces it.
+
+**Design decisions (and why):**
+- **I didn't use the UFO Set's `laser_beam.png`.** It's a smooth 16×1000 high-res strip that would clash with the pixel style. Same reasoning as the code-drawn mothership in Step 3.
+- **The deadly part (4 px) is narrower than the visible glow (up to 9 px).** If only the glow brushes the hero, it's a near-miss the player survives. That makes close calls feel fair, as PLAN.md asked.
+- **The emitters are deadly too (6 px radius)**, so flying into the end of a zapper isn't a free pass.
+- **The hero falls to the street after a hit instead of freezing in mid-air.** Before this step, nothing could kill the hero in mid-air, so a zapper hit just froze it where it was. The pop and fall are new death feedback. A hero frozen in mid-air looked like the game had hung. The pop-and-fall makes it clear the hit landed and the run is over, and the hero lands on the street, the same place a normal crash ends.
+
+**Challenges and how they were solved:**
+- **The screenshot test script wouldn't compile.** It referenced the `Zapper` class name directly. In a standalone `SceneTree` script, class references are compiled before the autoloads exist, so `GameManager` (used inside `zapper.gd`) wasn't found. I fixed it by checking with `has_method()` instead of the class name. This was a problem in the test harness, not in the game.
+
+**Check result** ("hits end the run and near-misses don't"), scripted headless test with the hero held still (hitbox spanning y 115–127):
+- Beam through the chest → dies.
+- Beam core 2 px below the hitbox, glow overlapping the hero → survives.
+- Beam core 2 px above the hitbox → survives.
+- Core touching the hitbox edge → dies.
+- Vertical zapper sweeping through the hero → dies after 0.55 s.
+- After game over the zapper moves 0 px.
+- A diagonal zapper frees itself once offscreen.
+- All passed.
+- TODO(ask): hands-on check in the editor. Do near-misses *feel* fair, and does the death fall look right? Is the 1.6 s test interval readable at 320 px/s?
+
+**Tuning values** (starting values, not playtested yet): hit thickness 4 px, glow 9 px, emitter kill radius 6 px, pulse speed 14, death pop -60 px/s, test length 60–110 px, test interval 1.6 s.
+
+**Screenshots:** `docs/screenshots/2026-11-28_lasers.png` (1× 480×270: all 4 angles, the hero and the city)

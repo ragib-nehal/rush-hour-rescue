@@ -64,6 +64,7 @@ func activate() -> void:
 
 func _physics_process(delta: float) -> void:
 	if not is_alive:
+		_fall_after_death(delta)
 		return
 
 	if not is_active:
@@ -96,6 +97,14 @@ func _physics_process(delta: float) -> void:
 	_update_visuals(flying, delta)
 
 
+## After a hit in mid-air, drop to the street instead of freezing in place.
+func _fall_after_death(delta: float) -> void:
+	if position.y + _hit_bottom >= street_y:
+		return
+	velocity.y = minf(velocity.y + gravity * delta, max_fall_speed * 1.5)
+	position.y = minf(position.y + velocity.y * delta, street_y - _hit_bottom)
+
+
 func _update_visuals(flying: bool, delta: float) -> void:
 	# Tilt nose-up when rising, nose-down when falling. Only the visuals
 	# rotate; the hitbox stays level so collisions stay predictable.
@@ -113,7 +122,7 @@ func die() -> void:
 	if not is_alive:
 		return
 	is_alive = false
-	velocity = Vector2.ZERO
+	velocity = Vector2(0, -60)  # small upward pop, then fall
 	trail.emitting = false
 	sprite.play("hurt")
 	hitbox.set_deferred("disabled", true)

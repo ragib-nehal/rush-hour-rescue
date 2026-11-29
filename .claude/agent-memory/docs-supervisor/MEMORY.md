@@ -1,1 +1,1 @@
-- [Docs state and recurring gaps](project_docs_state.md) — what's documented through Phase 1 Step 3, and the gaps to re-check each run
+- [Docs state and recurring gaps](project_docs_state.md) — what's documented through Phase 1 Step 4, and the gaps to re-check each run

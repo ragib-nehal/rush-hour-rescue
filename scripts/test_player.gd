@@ -4,6 +4,13 @@ extends Node2D
 
 const RESTART_DELAY := 0.5  # ignore input briefly so a held key doesn't skip
 
+## TEMPORARY (Step 4 testing only): launch a random zapper every few seconds.
+## The real distance-based spawner replaces this in Step 6.
+const ZAPPER_SCENE := preload("res://scenes/zapper.tscn")
+const TEST_ZAPPER_INTERVAL := 1.6
+const ZAPPER_ANGLES := [0.0, 90.0, 45.0, -45.0]
+var _zapper_timer := 1.5
+
 var _started := false
 var _can_restart := false
 
@@ -27,7 +34,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_tree().reload_current_scene()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if GameManager.is_playing():
+		_zapper_timer -= delta
+		if _zapper_timer <= 0.0:
+			_zapper_timer = TEST_ZAPPER_INTERVAL
+			_spawn_test_zapper()
 	if not _started:
 		info.text = "Hold SPACE / click to fly"
 	elif player.is_alive:
@@ -35,6 +47,16 @@ func _process(_delta: float) -> void:
 			player.velocity.y, GameManager.elapsed, GameManager.scroll_speed()]
 	elif _can_restart:
 		info.text = "Hit the street!  Press SPACE to retry"
+
+
+func _spawn_test_zapper() -> void:
+	var z: Zapper = ZAPPER_SCENE.instantiate()
+	z.configure(randf_range(60.0, 110.0), ZAPPER_ANGLES.pick_random())
+	var half := z.half_extents()
+	# Keep it fully between the ceiling and the sidewalk.
+	z.position = Vector2(480.0 + half.x, randf_range(half.y + 4.0, 246.0 - half.y))
+	add_child(z)
+	move_child(z, player.get_index())  # draw zappers behind the hero
 
 
 func _on_player_died() -> void:

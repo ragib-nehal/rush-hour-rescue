@@ -53,14 +53,14 @@ The brief doesn't say who has to playtest or how many sessions are needed. The r
 | # | Problem (from session) | Change made | Commit | Result after change |
 |---|------------------------|-------------|--------|---------------------|
 | 1 | Step 2 hands-on test (me): the hero didn't climb fast enough, staying airborne took too much effort | Thrust 1500 → 2300 px/s², max rise 230 → 260 px/s | `b5551af` | Stops a full-speed fall in 233 ms (was ~545 ms). Retested: movement feels right |
-| 2 | Session 1 (me): hero "expands and shrinks" between holding fly and releasing | Downscaled fly/hurt frames to the fall frame's scale (`_small` files), added `FRAME_OFFSETS`, hitbox r 7 → 6 / length 40 → 32, trail -30 → -24 | Step 3 commit (pending) | Hero stays one size when frames swap; movement test still passes |
+| 2 | Session 1 (me): hero "expands and shrinks" between holding fly and releasing | Downscaled fly/hurt frames to the fall frame's scale (`_small` files), added `FRAME_OFFSETS`, hitbox r 7 → 6 / length 40 → 32, trail -30 → -24 | `dfe9b4b` | Hero stays one size when frames swap; movement test still passes |
 
 ---
 
 ## Sessions
 
 ### Session 1: 2026-11-28 (self-playtest)
-**Tester:** me (developer) | **Build:** Step 3 working tree (uncommitted, on top of `b5551af`) | **Device:** Godot editor, laptop
+**Tester:** me (developer) | **Build:** Step 3 working tree (on top of `b5551af`; fix committed in `dfe9b4b`) | **Device:** Godot editor, laptop
 
 **Observations:**
 - The scrolling and parallax looked smooth (confirms the Step 3 Check by eye).
