@@ -7,6 +7,10 @@ signal died
 
 ## Upward acceleration while `fly` is held (px/s²).
 @export var thrust := 2300.0
+## Thrust multiplier while still falling, so pulling out of a dive is quick
+## (playtest 2026-11-29: recovering from a fall felt sluggish). Only applies
+## until the hero starts rising, so normal climbing feels the same.
+@export var recovery_boost := 2.0
 ## Downward acceleration at all times (px/s²).
 @export var gravity := 950.0
 ## Fastest the hero can rise (px/s).
@@ -76,7 +80,8 @@ func _physics_process(delta: float) -> void:
 
 	velocity.y += gravity * delta
 	if flying:
-		velocity.y -= thrust * delta
+		var boost := recovery_boost if velocity.y > 0.0 else 1.0
+		velocity.y -= thrust * boost * delta
 	velocity.y = clampf(velocity.y, -max_rise_speed, max_fall_speed)
 	velocity.x = 0.0
 

@@ -1,0 +1,1 @@
+- [Harness notes](harness_notes.md) — headless quirks, save.cfg rule, fast spawner stepping

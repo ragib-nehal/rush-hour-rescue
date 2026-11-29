@@ -272,3 +272,133 @@ A dated record of decisions, challenges, and tuning changes. It feeds into GDD s
 - **A high score to beat** (saved between sessions) and risky rescues near lasers give experienced players something to master.
 - **The first real audience** is CISC 3667 classmates playing on the itch.io jam page, so the game has to explain itself without me there.
 
+
+## 2026-11-28: Phase 1 Step 6, spawner
+
+**What was built:**
+- **Spawner** (`scripts/spawner.gd`, a `Spawner` node in `scenes/test_player.tscn`): places zappers and civilians ahead of the hero. It replaces the temporary random launchers from Steps 4 and 5 in `scripts/test_player.gd`.
+- **Spawns by distance travelled, not time.** Gaps are measured in pixels, so they stay fair as the speed rises. If a frame overshoots a spawn point, the overshoot is carried into the placement, so spacing doesn't depend on frame rate.
+- **First spawn at 960 px** of distance (about 3 s at the starting 320 px/s).
+- **No overlapping patterns:** each pattern reserves its own width, then a random gap of 230–330 px is added before the next one.
+- **Pattern A (65%):** one zapper (length 60–110 px, 0°/90°/±45°) plus a "risky" civilian 60–120 px from the beam.
+- **Pattern B (35%):** a free arc of 2–4 civilians.
+- **Every zapper leaves a passage** of at least 56 px inside the play area (y 6–246).
+- **Reachability rule:** each zapper's opening must be reachable from the previous zapper's opening in the time the gap takes to scroll past. The spawner assumes a vertical reach of 170 px/s, deliberately below the hero's real caps (rise 260 / fall 300 px/s).
+
+**Design decisions (and why):**
+- **Distance instead of time** (from PLAN.md): with a fixed time interval, gaps would get wider in pixels as the world speeds up. With distance, a gap is the same number of pixels at any speed, so the gaps stay fair and the speed-up itself is what makes them harder.
+- **Pattern A puts the core decision on screen:** a civilian close to a beam asks "is this rescue worth the risk?", which is the key decision in PLAN.md.
+- **The 56 px passage and the reachability rule are additions to PLAN.md's Step 6** (the plan only asked for "no impossible layouts"). They are how I enforce that Check in the generator itself, instead of hoping random placement works out.
+- **Reach estimate 170 px/s, below the real 260/300 px/s caps,** so the spawner never asks for a move the hero can only just make. It leaves a safety margin for acceleration time and human reaction.
+
+**Challenges and how they were solved:**
+- **Impossible zapper pairs at top speed.** `GameManager` ramps the speed to 720 px/s, and at that speed a 230 px gap passes in about 0.3 s. Without a rule, a zapper open only at the top followed by one open only at the bottom would be impossible to get through. I spotted this while designing, before any test failed. Fix: the spawner remembers the previous zapper's open y-ranges and rejects placements whose openings can't be reached in time.
+- **HELP! labels overlapping in civilian arcs** ("HELP!HELP!"), found in a screenshot. The civilians were 34 px apart but each label is about 44 px wide. Fix: arc spacing 34 → 46 px.
+
+**Check result** ("a 2-minute run has no impossible layouts and no civilians inside beams"):
+- I wrote an independent checker that simulates a full 2-minute run with an invincible hero and logs every spawned object.
+- It checks civilian-to-beam and civilian-to-emitter clearance, that every zapper leaves a passage, that everything stays on screen, and that consecutive zappers are reachable using the hero's **real** physics (thrust 2300, gravity 950, caps 260/300), not the spawner's own 170 px/s estimate.
+- 6 seeds: first spawn at 2.97 s; about 97–108 zappers and 256–283 civilians per run; min civilian clearance 60.0–60.9 px; worst reachability margin 60–70 px, even at 720 px/s. **0 failures.**
+
+**Tuning values** (starting values, not playtested yet):
+- First spawn distance 960 px; gap 230–330 px; Pattern A chance 0.65; risky civilian 60–120 px from the beam; zapper length 60–110 px; min passage 56 px; reach estimate 170 px/s.
+- Civilian arc spacing **34 → 46 px** (HELP! overlap fix).
+
+**Note for Step 7:** density is high, about 2 civilians per second, so rescues are plentiful right now. Step 7 is meant to shift civilians from mostly safe to mostly risky, shrink gaps, lengthen zappers and add the alien beam.
+
+**Screenshots:** `docs/screenshots/2026-11-28_spawner.png` (two diagonal zappers, each with a risky civilian nearby, at t = 20 s)
+
+## 2026-11-28/29: Step 6 follow-up: my playtest fixes and the real rescue sprites
+
+**My playtest of Step 6** (see PLAYTESTING Session 2) found two problems:
+1. "A couple of the civilian spawn points were not possible to get without the character dying."
+2. "The speed increases too fast when the player plays for a short amount of time."
+
+**Fix 1: every risky civilian is checked for a real path** (`scripts/spawner.gd`):
+- When a civilian is placed near a zapper, the spawner sweeps across the pattern and tracks every height the hero could be at, limited by how fast the hero can climb or dive at the current scroll speed. It cuts out the beam, forces the path through the civilian, and keeps the spot only if some path survives past the zapper.
+- If no path survives, it tries another spot (up to 20 tries). If none work, the zapper spawns alone.
+- The next zapper's opening must be reachable from where that path comes out.
+- Civilian arcs now limit their bulge to what the hero can follow at the current speed, pick an end height reachable from the previous zapper, and the next zapper must be reachable from the arc's end.
+- A test-only export, `verify_paths`, turns the check off for comparison runs.
+
+**Fix 2: the speed ramp is eased in** (`scripts/game_manager.gd`):
+- Before: `lerp(320, 720, difficulty)` over `RAMP_TIME` 120 s (linear).
+- After: `lerp(320, 720, pow(difficulty, 1.6))` over `RAMP_TIME` 150 s.
+
+| Time | Before | After |
+|------|--------|-------|
+| 30 s | 420 px/s | ~350 px/s |
+| 60 s | 520 px/s | ~410 px/s |
+| 90 s | 620 px/s | ~500 px/s |
+| 120 s | 720 px/s | ~600 px/s |
+| 150 s+ | 720 px/s | 720 px/s |
+
+Short runs now stay gentle for about the first minute, and the top speed arrives 30 s later.
+
+**Rescue variety (my design idea):** I wanted more than people to rescue: a burning taxi, a person trapped in an alien pod, and animals. I generated the sprite sheets with ChatGPT (`docs/art/generated/new_yorkers.png`, `taxi_on_fire.png`, `alien_pod.png`, `animals.png`).
+
+**What was built:**
+- **Slicing tool** `tools/art/slice_civilians.gd` (plus `tools/art/measure_sheet.gd`), run headless in Godot. It finds each frame as a run of opaque columns, downscales with a most-common-colour-per-block filter so outlines stay crisp (factors: people 9.5, taxi 14, pod 16, animals 13), and aligns the frames of each character on its feet so a waving arm doesn't make the sprite jitter.
+- **Output** in `assets/sprites/civilians/`, 2 frames each: `office`, `kid`, `grandma`, `vendor` (~24–27 × 27–34 px), `taxi` (61×43), `pod` (41×38), `dog` (30×26), `cat` (36×25).
+- **`scripts/civilian.gd`:** a `kind` field and a `KINDS` table (label HELP!/WOOF!/MEOW! and hit size). The SpriteFrames are built at runtime, and the tractor bubble is now an ellipse that fits each sprite. The code-drawn placeholder person is gone.
+- **Spawner mix (round 1, superseded below):** a risky target is 20% vehicle (taxi/pod), 20% animal, otherwise a person. Arcs use people (75%) and animals (25%). Every kind is worth +1.
+
+**Tuning values:**
+- Rescue hit area: 13 px circle → 14–15 px circle for people and animals, 19 px for the pod, 54×34 rectangle for the taxi (bigger sprites, so bigger hit areas; the code comment says hit areas stay generous on purpose).
+- Vehicle chance 0.2, animal chance 0.2 (risky); arc animal share 25%.
+- ~~TODO(ask): why are all kinds worth +1?~~ Answered in round 2 below: I approved making the riskier taxi and pod worth +2.
+
+**Challenges and how they were solved:**
+- **Proving a civilian can be grabbed.** The Step 6 checker only measured clearance from the beam (≥60 px), and that passed, but my playtest showed some civilians still couldn't be reached alive at speed. Clearance isn't the same as reachability, so the spawner now simulates the reachable band of heights instead.
+- **Verifying the fix.** An independent brute-force checker tries every fly/release input sequence with the real hero physics. In one 60 s run it found **0 ungrabbable civilians**, but a control run with `verify_paths` off **also found 0** at those slower speeds. So the fix is **not yet proven by test**. Longer 170 s comparison runs (to reach top speed) were stopped because they took too long and overheated my Mac. My own hands-on check is still pending.
+
+**Testing status:** game-tester has not been run on this change yet (deferred because the Mac was overheating). Pending.
+
+**Screenshots:** `docs/screenshots/2026-11-29_rescue_kinds.png` (all 8 rescue kinds in-game; this shows the round-1 version with the taxi floating in a tractor bubble, superseded below)
+
+### Round 2: my second playtest (2026-11-29)
+
+**My feedback:** "the flying speed is still to high, it should start off slower and gradually increase at the player survives, The taxi sshould be on the ground". I also approved making the riskier taxi and pod worth more points.
+
+**Fix 1: slower start, gentler ramp** (`scripts/game_manager.gd`):
+- Round 1 → round 2: `START_SPEED` 320 → 220, `MAX_SPEED` 720 → 650, `RAMP_TIME` 150 → 180 s, `SPEED_CURVE` 1.6 → 1.3.
+- Spawner `first_spawn_distance` 960 → 660 px (about 3 s at the new start speed).
+
+| Time | Original (linear, 120 s) | Round 1 (pow 1.6, 150 s) | Round 2 (pow 1.3, 180 s, measured) |
+|------|------|------|------|
+| 0 s | 320 | 320 | 220 px/s |
+| 30 s | 420 | ~350 | 261 px/s |
+| 60 s | 520 | ~410 | 323 px/s |
+| 90 s | 620 | ~500 | 394 px/s |
+| 120 s | 720 | ~600 | 473 px/s |
+| top | 720 at 120 s | 720 at 150 s | 650 at 180 s |
+
+Round-2 values were measured in a headless 2-minute run.
+
+**Fix 2: the taxi sits on the street** (`scripts/spawner.gd`, `scripts/civilian.gd`):
+- New **Pattern C** (`taxi_chance` 0.12, checked before A/B): a burning taxi parked on the road (wheels at y 267, center y 245.5), no bob and no tractor bubble (`KINDS` `"ground": true`).
+- Taxi hit area 54×34 → 54×40.
+- It only spawns if the hero can get down to it from the previous zapper's opening, and the next zapper must be reachable from low over the street.
+- Taxis no longer appear in the risky zapper pattern. The pod takes that slot: `pod_chance` 0.15, animals 0.2, otherwise a person.
+
+**Fix 3: riskier targets are worth more:** `GameManager.rescue(points := 1)`; `KINDS` has a `"points"` field: taxi and pod +2, everyone else +1. Verified `rescue(2)` adds 2.
+
+**Spawn mix** in a 2-minute seeded run: kid 28, vendor 35, office 21, grandma 21, dog 17, cat 14, taxi 8, pod 9.
+
+**Testing status:** game-tester still not run (Mac overheating). My hands-on recheck is pending.
+
+**Screenshot:** `docs/screenshots/2026-11-29_taxi_on_street.png` (taxi parked on the road)
+
+**game-tester (light run, before the round-3 changes below):** PASS WITH NOTES. No errors in 105 s; all 8 kinds spawned; taxis always on the road; +2 scoring worked (7 of 79 rescues); speed 220/262/323/420 px/s at 1/30/60/100 s; nodes freed; save file restored. Not tested: taxi rescue and zapper kills.
+
+### Round 3: my third playtest (2026-11-29)
+
+**My feedback:** "the cat should say mew instead of help and the dog should make a bark. The speed is now more appropriate. The civilians in the taxis are impossible to save since the hero just reaches the ground. When the hero goes from fall to flying again, try to make it a little easier, as it takes a little longer to get him back up. Increase the collision boundary for the civilians since I notice that I sometimes get within a respectable distance but I'm not able to save them because the boundary is too narrow."
+
+- **Speed:** confirmed. The round-2 ramp (220 → 650 px/s over 180 s) now feels right. No change.
+- **Animal labels:** cat "MEOW!" → "MEW!". The dog keeps "WOOF!", which is already a bark word. TODO(ask): do you want the dog to say "BARK!" instead of "WOOF!"?
+- **Taxi grab (challenge):** the taxi's hit area was 54×40 and centred on the taxi, so the hero hit the street before he could touch it. I changed it to 62×70 with `hit_offset` (0, -15), so the grab zone now reaches about 30 px above the roof. Spawner Pattern C uses the shifted band. Verified by script: the hero hovering at y 225 (hitbox bottom 232, street death line 250) grabbed the taxi for +2 and stayed alive.
+- **Dive recovery:** new player export `recovery_boost = 2.0`, which doubles thrust only while the hero is still falling. Normal climbing is unchanged. From max fall speed, the hero now stops falling in 0.08 s with 9.8 px of extra drop. Before it took ~0.22 s and ~33 px (computed from thrust 2300, gravity 950, max fall 300).
+- **Grab radius:** people and animals 14–15 → 19–20 px, pod 19 → 25 px.
+
+**Testing status:** game-tester not yet run on the round-3 changes. My hands-on recheck is pending.

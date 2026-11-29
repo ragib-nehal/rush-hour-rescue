@@ -4,7 +4,6 @@
 
 [node name="Civilian" type="Node2D"]
 script = ExtResource("1_script")
-variant = -1
 
 [node name="Body" type="Node2D" parent="."]
 

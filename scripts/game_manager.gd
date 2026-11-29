@@ -12,9 +12,13 @@ enum State { MENU, PLAYING, PAUSED, GAME_OVER }
 const SAVE_PATH := "user://save.cfg"
 
 ## Scroll speed ramps from START to MAX over RAMP_TIME seconds of survival.
-const START_SPEED := 320.0
-const MAX_SPEED := 720.0
-const RAMP_TIME := 120.0
+## Starts slow and climbs steadily the longer the hero survives (playtests
+## 2026-11-28/29: the start felt too fast). SPEED_CURVE > 1 eases it in.
+## 0 s 220 px/s, 30 s ~260, 60 s ~320, 90 s ~390, 120 s ~470, 180 s+ 650.
+const START_SPEED := 220.0
+const MAX_SPEED := 650.0
+const RAMP_TIME := 180.0
+const SPEED_CURVE := 1.3
 
 var state: State = State.MENU
 var score := 0
@@ -52,7 +56,7 @@ func difficulty() -> float:
 func scroll_speed() -> float:
 	if state != State.PLAYING and state != State.PAUSED:
 		return 0.0
-	return lerpf(START_SPEED, MAX_SPEED, difficulty())
+	return lerpf(START_SPEED, MAX_SPEED, pow(difficulty(), SPEED_CURVE))
 
 
 func start_run() -> void:
@@ -64,10 +68,11 @@ func start_run() -> void:
 	run_started.emit()
 
 
-func rescue() -> void:
+## Adds People Points for one rescue (bigger, riskier rescues are worth more).
+func rescue(points := 1) -> void:
 	if state != State.PLAYING:
 		return
-	score += 1
+	score += points
 	score_changed.emit(score)
 
 
