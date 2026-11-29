@@ -70,7 +70,7 @@ Each step ends with something you can run and check, and gets its own commit.
    - The run starts with about 3 seconds before the first spawn.
    - *Check:* a 2-minute run has no impossible layouts and no civilians inside beams.
 7. **Difficulty ramp**
-   - The hidden timer raises speed from 320 to 720 px/s over 2 minutes.
+   - The hidden timer raises speed from 220 to 650 px/s over 3 minutes (eased curve). *(Updated 2026-11-29: originally 320 → 720 px/s over 2 minutes; slowed after my Session 2 and 3 playtests, see DEVLOG Step 6 follow-up.)*
    - Gaps shrink and zappers get longer.
    - Civilian placement shifts from mostly safe to mostly risky.
    - New content at 25 seconds: an alien beam that shows a warning line, then fires across the screen.

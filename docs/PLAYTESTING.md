@@ -54,14 +54,14 @@ The brief doesn't say who has to playtest or how many sessions are needed. The r
 |---|------------------------|-------------|--------|---------------------|
 | 1 | Step 2 hands-on test (me): the hero didn't climb fast enough, staying airborne took too much effort | Thrust 1500 → 2300 px/s², max rise 230 → 260 px/s | `b5551af` | Stops a full-speed fall in 233 ms (was ~545 ms). Retested: movement feels right |
 | 2 | Session 1 (me): hero "expands and shrinks" between holding fly and releasing | Downscaled fly/hurt frames to the fall frame's scale (`_small` files), added `FRAME_OFFSETS`, hitbox r 7 → 6 / length 40 → 32, trail -30 → -24 | `dfe9b4b` | Hero stays one size when frames swap; movement test still passes |
-| 3 | Session 2 (me): a couple of civilians near zappers couldn't be grabbed without dying | Spawner sweeps the reachable hero heights through each risky civilian and past the zapper; keeps the spot only if a path survives (20 tries, else zapper alone). Arcs limited to what the hero can follow; next zapper must be reachable from the path's exit | uncommitted (Step 6 working tree, on `fa876cd`) | **Not yet proven.** Brute-force checker: 0 ungrabbable in a 60 s run, but the control run with the check off also had 0 at those speeds. 170 s runs stopped (too slow, Mac overheating). My hands-on recheck pending |
-| 4 | Session 2 (me): speed rises too fast in short runs | Ramp eased in: `RAMP_TIME` 120 → 150 s, speed = `lerp(320, 720, pow(difficulty, 1.6))`. 30 s: 420 → ~350 px/s; 60 s: 520 → ~410 px/s | uncommitted (Step 6 working tree, on `fa876cd`) | Superseded by #5: Session 3 said it was still too fast |
-| 5 | Session 3 (me): "the flying speed is still to high, it should start off slower and gradually increase" | `START_SPEED` 320 → 220, `MAX_SPEED` 720 → 650, `RAMP_TIME` 150 → 180 s, curve pow 1.6 → 1.3; first spawn 960 → 660 px | uncommitted (on `fa876cd`) | Measured (headless): 0 s 220, 30 s 261, 60 s 323, 90 s 394, 120 s 473 px/s; 650 at 180 s. My hands-on recheck pending |
-| 6 | Session 3 (me): "The taxi sshould be on the ground" | New Pattern C (12%): taxi parked on the road (wheels y 267), no bob or bubble, hit area 54×40; only spawned if reachable from the previous zapper; taxi removed from the risky zapper pattern (pod 15% instead). Taxi and pod now worth +2 | uncommitted (on `fa876cd`) | Seeded 2-min run: 8 taxis, 9 pods spawned; `rescue(2)` adds 2. Screenshot `2026-11-29_taxi_on_street.png`. Session 4: taxi is on the road, but its civilians were impossible to save (see row 8) |
-| 7 | Session 4 (me): "the cat should say mew instead of help and the dog should make a bark" | Cat label "MEOW!" → "MEW!"; dog keeps "WOOF!" (pending my answer on "BARK!") | uncommitted (on `fa876cd`) | My hands-on recheck pending |
-| 8 | Session 4 (me): "The civilians in the taxis are impossible to save since the hero just reaches the ground" | Taxi hit area 54×40 centred → 62×70 with `hit_offset` (0, -15), so the grab zone reaches ~30 px above the roof; Pattern C uses the shifted band | uncommitted (on `fa876cd`) | Scripted check: hero hovering at y 225 (hitbox bottom 232, death line 250) grabbed the taxi for +2 and survived. My hands-on recheck pending |
-| 9 | Session 4 (me): going from fall to flying "takes a little longer to get him back up" | New `recovery_boost = 2.0`: thrust doubled only while still falling; climbing unchanged | uncommitted (on `fa876cd`) | From max fall: stops in 0.08 s / 9.8 px extra drop (was ~0.22 s / ~33 px, computed). My hands-on recheck pending |
-| 10 | Session 4 (me): "sometimes get within a respectable distance but I'm not able to save them" | Grab radius people/animals 14–15 → 19–20 px, pod 19 → 25 px | uncommitted (on `fa876cd`) | My hands-on recheck pending |
+| 3 | Session 2 (me): a couple of civilians near zappers couldn't be grabbed without dying | Spawner sweeps the reachable hero heights through each risky civilian and past the zapper; keeps the spot only if a path survives (20 tries, else zapper alone). Arcs limited to what the hero can follow; next zapper must be reachable from the path's exit | `6f5f7ee` | **Not yet proven.** Brute-force checker: 0 ungrabbable in a 60 s run, but the control run with the check off also had 0 at those speeds. 170 s runs stopped (too slow, Mac overheating). My hands-on recheck pending |
+| 4 | Session 2 (me): speed rises too fast in short runs | Ramp eased in: `RAMP_TIME` 120 → 150 s, speed = `lerp(320, 720, pow(difficulty, 1.6))`. 30 s: 420 → ~350 px/s; 60 s: 520 → ~410 px/s | `6f5f7ee` | Superseded by #5: Session 3 said it was still too fast |
+| 5 | Session 3 (me): "the flying speed is still to high, it should start off slower and gradually increase" | `START_SPEED` 320 → 220, `MAX_SPEED` 720 → 650, `RAMP_TIME` 150 → 180 s, curve pow 1.6 → 1.3; first spawn 960 → 660 px | `6f5f7ee` | Measured (headless): 0 s 220, 30 s 261, 60 s 323, 90 s 394, 120 s 473 px/s; 650 at 180 s. My hands-on recheck pending |
+| 6 | Session 3 (me): "The taxi sshould be on the ground" | New Pattern C (12%): taxi parked on the road (wheels y 267), no bob or bubble, hit area 54×40; only spawned if reachable from the previous zapper; taxi removed from the risky zapper pattern (pod 15% instead). Taxi and pod now worth +2 | `6f5f7ee` | Seeded 2-min run: 8 taxis, 9 pods spawned; `rescue(2)` adds 2. Screenshot `2026-11-29_taxi_on_street.png`. Session 4: taxi is on the road, but its civilians were impossible to save (see row 8) |
+| 7 | Session 4 (me): "the cat should say mew instead of help and the dog should make a bark" | Cat label "MEOW!" → "MEW!"; dog keeps "WOOF!" (my decision: "keep woof") | `6f5f7ee` | My hands-on recheck pending |
+| 8 | Session 4 (me): "The civilians in the taxis are impossible to save since the hero just reaches the ground" | Taxi hit area 54×40 centred → 62×70 with `hit_offset` (0, -15), so the grab zone reaches ~30 px above the roof; Pattern C uses the shifted band | `6f5f7ee` | Scripted check: hero hovering at y 225 (hitbox bottom 232, death line 250) grabbed the taxi for +2 and survived. My hands-on recheck pending |
+| 9 | Session 4 (me): going from fall to flying "takes a little longer to get him back up" | New `recovery_boost = 2.0`: thrust doubled only while still falling; climbing unchanged | `6f5f7ee` | From max fall: stops in 0.08 s / 9.8 px extra drop (was ~0.22 s / ~33 px, computed). My hands-on recheck pending |
+| 10 | Session 4 (me): "sometimes get within a respectable distance but I'm not able to save them" | Grab radius people/animals 14–15 → 19–20 px, pod 19 → 25 px | `6f5f7ee` | My hands-on recheck pending |
 
 ---
 
@@ -82,7 +82,7 @@ The brief doesn't say who has to playtest or how many sessions are needed. The r
 (The question list above is for outside testers; it didn't apply to this self-test.)
 
 ### Session 2: 2026-11-28 (self-playtest)
-**Tester:** me (developer) | **Build:** Step 6 working tree (spawner, uncommitted, on `fa876cd`) | **Device:** Godot editor, laptop
+**Tester:** me (developer) | **Build:** Step 6 working tree (spawner; later committed as `6f5f7ee`) | **Device:** Godot editor, laptop
 
 **Quotes (my notes):**
 - "A couple of the civilian spawn points were not possible to get without the character dying."
@@ -97,7 +97,7 @@ The brief doesn't say who has to playtest or how many sessions are needed. The r
 (The question list above is for outside testers; it didn't apply to this self-test.)
 
 ### Session 3: 2026-11-29 (self-playtest)
-**Tester:** me (developer) | **Build:** Step 6 follow-up working tree (uncommitted, on `fa876cd`) | **Device:** Godot editor, laptop
+**Tester:** me (developer) | **Build:** Step 6 follow-up working tree (later committed as `6f5f7ee`) | **Device:** Godot editor, laptop
 
 **Quotes (my notes):**
 - "the flying speed is still to high, it should start off slower and gradually increase at the player survives"
@@ -112,7 +112,7 @@ The brief doesn't say who has to playtest or how many sessions are needed. The r
 (The question list above is for outside testers; it didn't apply to this self-test.)
 
 ### Session 4: 2026-11-29 (self-playtest)
-**Tester:** me (developer) | **Build:** Step 6 follow-up round 2 working tree (uncommitted, on `fa876cd`) | **Device:** Godot editor, laptop
+**Tester:** me (developer) | **Build:** Step 6 follow-up round 2 working tree (later committed as `6f5f7ee`) | **Device:** Godot editor, laptop
 
 **Quotes (my notes):**
 - "the cat should say mew instead of help and the dog should make a bark."
@@ -124,3 +124,11 @@ The brief doesn't say who has to playtest or how many sessions are needed. The r
 **Problems found:** taxi grab zone unreachable above the street; dive recovery too slow; grab radius too tight; animal labels.
 
 **Changes:** row 5 confirmed; rows 7–10, and DEVLOG "Step 6 follow-up", Round 3. Still needs my hands-on recheck.
+
+### Session 5: 2026-11-29 (self-playtest)
+**Tester:** me (developer) | **Build:** Step 7 working tree (difficulty ramp + alien beams) | **Device:** Godot editor, laptop
+
+**Quotes (my notes):**
+- "the lasers feel fair, gives player enough time to react"
+
+**Result:** Step 7 Check passed on fairness and reaction time; no tuning change needed.

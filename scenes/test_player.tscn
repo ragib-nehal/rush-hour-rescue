@@ -18,6 +18,7 @@ position = Vector2(110, 120)
 [node name="Spawner" type="Node" parent="."]
 script = ExtResource("4_spawner")
 world_path = NodePath("../World")
+player_path = NodePath("../Player")
 
 [node name="Info" type="Label" parent="." unique_id=326381737]
 offset_left = 4.0

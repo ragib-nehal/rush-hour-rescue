@@ -396,9 +396,52 @@ Round-2 values were measured in a headless 2-minute run.
 **My feedback:** "the cat should say mew instead of help and the dog should make a bark. The speed is now more appropriate. The civilians in the taxis are impossible to save since the hero just reaches the ground. When the hero goes from fall to flying again, try to make it a little easier, as it takes a little longer to get him back up. Increase the collision boundary for the civilians since I notice that I sometimes get within a respectable distance but I'm not able to save them because the boundary is too narrow."
 
 - **Speed:** confirmed. The round-2 ramp (220 → 650 px/s over 180 s) now feels right. No change.
-- **Animal labels:** cat "MEOW!" → "MEW!". The dog keeps "WOOF!", which is already a bark word. TODO(ask): do you want the dog to say "BARK!" instead of "WOOF!"?
+- **Animal labels:** cat "MEOW!" → "MEW!". The dog keeps "WOOF!", which is already a bark word. ~~TODO(ask): "BARK!" instead?~~ Answered: I said "keep woof".
 - **Taxi grab (challenge):** the taxi's hit area was 54×40 and centred on the taxi, so the hero hit the street before he could touch it. I changed it to 62×70 with `hit_offset` (0, -15), so the grab zone now reaches about 30 px above the roof. Spawner Pattern C uses the shifted band. Verified by script: the hero hovering at y 225 (hitbox bottom 232, street death line 250) grabbed the taxi for +2 and stayed alive.
 - **Dive recovery:** new player export `recovery_boost = 2.0`, which doubles thrust only while the hero is still falling. Normal climbing is unchanged. From max fall speed, the hero now stops falling in 0.08 s with 9.8 px of extra drop. Before it took ~0.22 s and ~33 px (computed from thrust 2300, gravity 950, max fall 300).
 - **Grab radius:** people and animals 14–15 → 19–20 px, pod 19 → 25 px.
 
 **Testing status:** game-tester not yet run on the round-3 changes. My hands-on recheck is pending.
+
+**Committed:** Step 6 and all three follow-up rounds are in `6f5f7ee` ("Phase 1 Step 6: spawner, plus playtest fixes and rescue sprites").
+
+## 2026-11-29: Phase 1 Step 7, difficulty ramp and alien beams
+
+**Built** (uncommitted, on `6f5f7ee`):
+- **Alien beam** (`scenes/alien_beam.tscn`, `scripts/alien_beam.gd`, all code-drawn, no art asset). A small saucer slides in at the right edge with a red "!" sign. Phases:
+  - **TRACK:** a dashed red warning line follows the hero's height for the first 45% of the warning (`track_share` 0.45, `track_speed` 6).
+  - **LOCK:** the line stops following and blinks faster.
+  - **FIRE:** a green beam crosses the whole screen (Area2D on the hazard layer), then **FADE** (harmless) and the node is freed.
+  - It is screen-fixed, so it doesn't scroll with the world.
+- **Difficulty ramp** in `scripts/spawner.gd`, driven by `GameManager.difficulty()` (0 → 1 over 180 s, the same clock as the speed curve). Each value lerps from start to end:
+
+| Value | Before Step 7 (fixed) | Start (0 s) | End (180 s) |
+|-------|------|------|------|
+| Gap between patterns | 230–330 px | 280–380 px | 170–250 px |
+| Zapper length | 60–110 px | 60–95 px | 90–135 px |
+| Zapper + risky civilian pattern chance | 0.65 | 0.5 | 0.78 |
+| Risky civilian distance from the beam | 60–120 px | 70–130 px | 55–95 px |
+| Alien beam interval | none | 9–13 s (unlocks at 25 s) | 4.5–7 s |
+| Beam warning | none | 1.4 s | 0.9 s |
+| Beam firing | none | 0.5 s | 0.65 s |
+
+  The start values are easier than the old fixed values, so the first 30 s is more relaxed than before. Risky civilians are still path-checked at every distance.
+- New spawner export `player_path` (`../Player` in the test scene) so beams aim at the hero.
+
+**Design decisions:**
+- **The beam tracks, then locks.** This is the autonomous behaviour (concept 2): the beam reacts to where I am, but locking before it fires gives me time to move out of the line.
+- **Deadly band 8 px, drawn beam 12 px.** If a near-miss looks like a miss, it is a miss. This matches the zapper rule from Step 4, where the hitbox is narrower than the glow.
+- **Fairness: one hazard at a time.** A beam only starts once the last spawned pattern has passed the hero. New patterns are held back so no zapper reaches the hero until the beam has finished, plus a 0.45 s breather. The next zapper's opening must be reachable from near the beam line.
+- **Progression (concept 6)** now ramps five things: speed, density (gaps), zapper length, risk (more risky civilians and closer to the beam), and new content (beams unlock at 25 s, as PLAN.md Step 7 planned).
+
+**Tuning from a screenshot review:** in an "off" blink frame the warning line was completely invisible. The line now stays faintly visible between blinks so it can't vanish at the wrong moment. Found by reviewing a screenshot, not in a playtest.
+
+**Testing:**
+- Scripted 150 s seeded run: beams at 27.6, 40.0, 51.6, 62.4 … 141.4 s. 0 frames with a zapper near the hero while a beam was firing. Zappers per 30 s bucket: 7, 9, 11, 12, 21. Final speed 559 px/s.
+- Beam kill test: staying put or moving 8 px dies; moving 14 px or more survives.
+- game-tester (one light run, kept light because my Mac overheats): **PASS**. 150 s with a dodge AI and hero collision on (zapper hitboxes off): 12 beams, first at 25.98 s, the hero survived all of them, 0 zapper-near-hero frames over 376 fire frames. Beams were freed (World child count max 8, 1 at the end). Pausing mid-warning froze the beam (`time_to_fire` 0.997 before and after a 60-frame pause). Save file restored (cmp identical).
+- TODO(ask): my hands-on check of PLAN.md's Step 7 Check: are the first 30 s relaxed, is minute 2 intense but survivable, and is the warning still readable at 0.9 s?
+
+**Screenshots:** `docs/screenshots/2026-11-29_alien_beam_warning.png` (warning line), `docs/screenshots/2026-11-29_alien_beam_fire.png` (beam firing)
+
+**Plan deviation:** PLAN.md Step 7 said 320 → 720 px/s over 2 minutes. The real curve is 220 → 650 px/s over 180 s after my Session 2 and 3 playtests. I annotated PLAN.md.

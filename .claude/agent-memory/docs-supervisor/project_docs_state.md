@@ -1,6 +1,6 @@
 ---
 name: project-docs-state
-description: What the docs already cover and which gaps recur for Rush Hour Rescue (as of 2026-11-29, after the Step 6 follow-up)
+description: What the docs already cover and which gaps recur for Rush Hour Rescue (as of 2026-11-29, after Step 7)
 metadata:
   type: project
 ---
@@ -23,3 +23,5 @@ Update 2026-11-29: DEVLOG has "Step 6 follow-up" (path check, eased ramp 150 s /
 Update 2026-11-29 (round 2): DEVLOG "Step 6 follow-up" has a "Round 2" subsection (speed 220->650, pow 1.3, 180 s; ground taxi Pattern C; taxi/pod +2). PLAYTESTING has Session 3 (self) + rows 5 (speed) and 6 (ground taxi + points); row 4 marked superseded by 5. The +1 points TODO(ask) is answered (user approved +2). Rows 3, 5, 6 still need hands-on result + commit hash; game-tester still not run on Step 6 follow-up. rescue_kinds.png shows the superseded floating taxi; taxi_on_street.png is current.
 
 Update 2026-11-29 (round 3): DEVLOG Step 6 follow-up has the game-tester light run (PASS WITH NOTES, before round 3) and a "Round 3" subsection. PLAYTESTING has Session 4 (self) + rows 7 (MEW label), 8 (taxi grab zone 62x70 offset -15), 9 (recovery_boost 2.0), 10 (grab radii 19-20/25); row 5 speed CONFIRMED. Open TODO(ask): dog "BARK!" vs "WOOF!". Rows 3, 7-10 still need hands-on result + commit hash; game-tester not run on round 3; taxi rescue and zapper kills untested by game-tester.
+
+Update 2026-11-29 (Step 7): Step 6 + all follow-ups committed as 6f5f7ee (PLAYTESTING rows 3-10 and session headers now cite it). WOOF TODO closed ("keep woof"). DEVLOG has a Step 7 entry (ramp table before/start/end, beam track/lock/fire, fairness, game-tester PASS); Step 7 is uncommitted on 6f5f7ee, fill hash next run. No PLAYTESTING row for Step 7 (no hands-on yet; warning-line visibility fix came from a screenshot review = DEVLOG tuning). PLAN.md Step 7 speed line annotated. Open TODO(ask): hands-on Step 7 Check. Results for rows 3, 6-10 still pending.

@@ -11,6 +11,13 @@ extends Node
 ## Pattern B: a free arc of 2-4 people/animals.
 ## Pattern C: a burning taxi on the street (swoop down to grab it).
 ##
+## Difficulty (GameManager.difficulty(), 0 -> 1 over the speed ramp) shrinks
+## the gaps, lengthens zappers, makes zapper+risky-civilian patterns more
+## common and puts the risky civilians closer to the beam. From
+## BEAM_START_TIME on, alien beams fire across the screen; the spawner keeps
+## the screen clear of zappers while a beam is warning/firing so the only
+## thing to dodge is the beam itself.
+##
 ## Every civilian is checked to be grabbable AND survivable: a sweep across
 ## the pattern tracks every height the hero could be at (limited by how fast
 ## it can climb or dive at the current speed), cuts out the beam, forces the
@@ -20,6 +27,11 @@ extends Node
 
 const ZAPPER_SCENE := preload("res://scenes/zapper.tscn")
 const CIVILIAN_SCENE := preload("res://scenes/civilian.tscn")
+const ALIEN_BEAM_SCENE := preload("res://scenes/alien_beam.tscn")
+## Hero hitbox center x on screen (player at x 110, hitbox offset +3).
+const HERO_X := 113.0
+## Run time (s) when alien beams unlock.
+const BEAM_START_TIME := 25.0
 
 ## Playfield limits for anything we spawn (y, px).
 const PLAY_TOP := 6.0
@@ -43,28 +55,39 @@ const SWEEP_STEP := 4.0
 
 ## Node that spawned objects are added to (drawn behind the hero).
 @export var world_path: NodePath
+## The hero, so alien beams can aim at it (optional).
+@export var player_path: NodePath
 ## Distance before the first pattern (~3 s at the starting speed).
 @export var first_spawn_distance := 660.0
-## Empty distance between the end of one pattern and the start of the next.
-@export var gap_min := 230.0
-@export var gap_max := 330.0
-## Chance of pattern A (zapper + risky civilian) vs pattern B (civilian arc).
-@export_range(0.0, 1.0) var zapper_pattern_chance := 0.65
+## Empty distance between the end of one pattern and the start of the next,
+## at difficulty 0 (x..y) and at difficulty 1.
+@export var gap_start := Vector2(280, 380)
+@export var gap_end := Vector2(170, 250)
+## Chance of pattern A (zapper + risky civilian) vs pattern B (civilian
+## arc), at difficulty 0 and 1.
+@export var zapper_pattern_chance := Vector2(0.5, 0.78)
 ## Chance of pattern C (taxi on the street), checked before A/B.
 @export_range(0.0, 1.0) var taxi_chance := 0.12
 ## Pattern A: chance the risky target is an alien pod, and chance it is a
 ## dog or cat (otherwise a person).
 @export_range(0.0, 1.0) var pod_chance := 0.15
 @export_range(0.0, 1.0) var animal_chance := 0.2
-## Pattern A: distance range from the beam to the risky civilian (px).
-@export var risky_distance_min := 60.0
-@export var risky_distance_max := 120.0
+## Pattern A: distance range from the beam to the risky civilian (px), at
+## difficulty 0 and 1. Every spot is still path-checked.
+@export var risky_distance_start := Vector2(70, 130)
+@export var risky_distance_end := Vector2(55, 95)
 ## Reject risky spots the hero can't grab and survive. Only turned off by
 ## tests, to compare against the old behaviour.
 @export var verify_paths := true
-## Zapper length range (px).
-@export var zapper_length_min := 60.0
-@export var zapper_length_max := 110.0
+## Zapper length range (px) at difficulty 0 and 1.
+@export var zapper_length_start := Vector2(60, 95)
+@export var zapper_length_end := Vector2(90, 135)
+## Alien beam: seconds between beams, warning and firing time, each at
+## difficulty 0 (x..y or x) and 1.
+@export var beam_interval_start := Vector2(9, 13)
+@export var beam_interval_end := Vector2(4.5, 7)
+@export var beam_warn := Vector2(1.4, 0.9)
+@export var beam_fire := Vector2(0.5, 0.65)
 
 ## How fast the hero can reliably change height, used to make sure the next
 ## zapper's opening is reachable from the previous one (px/s). Lower than the
@@ -80,10 +103,18 @@ var _world: Node2D
 ## world x of its right edge. Used to keep consecutive zappers passable.
 var _prev_passages: Array[Vector2] = []
 var _prev_right_world := -INF
+## World x of the right edge of the last thing spawned (any pattern).
+var _last_right_world := -INF
+var _player: Node2D
+var _next_beam_time := BEAM_START_TIME
+## While > -INF: a beam is planned to appear once `distance` reaches this.
+var _beam_at := -INF
+var _beam_plan := {}
 
 
 func _ready() -> void:
 	_world = get_node(world_path) if world_path else get_parent()
+	_player = get_node_or_null(player_path) if player_path else null
 	GameManager.run_started.connect(reset)
 	reset()
 
@@ -93,18 +124,74 @@ func reset() -> void:
 	_next_spawn_at = first_spawn_distance
 	_prev_passages.clear()
 	_prev_right_world = -INF
+	_last_right_world = -INF
+	_next_beam_time = BEAM_START_TIME
+	_beam_at = -INF
 
 
 func _physics_process(delta: float) -> void:
 	if not GameManager.is_playing():
 		return
 	distance += GameManager.scroll_speed() * delta
+	if _beam_at == -INF and GameManager.elapsed >= _next_beam_time:
+		_plan_beam()
+	if _beam_at != -INF and distance >= _beam_at:
+		_fire_beam()
 	if distance >= _next_spawn_at:
 		# Spawn slightly further right by however far we overshot this frame,
 		# so spacing stays exact regardless of frame rate.
 		var overshoot := distance - _next_spawn_at
-		var width := _spawn_pattern(SCREEN_W - overshoot)
-		_next_spawn_at += width + randf_range(gap_min, gap_max)
+		var left := SCREEN_W - overshoot
+		var width := _spawn_pattern(left)
+		_last_right_world = left + width + distance
+		var gap := _ramp2(gap_start, gap_end)
+		_next_spawn_at += width + randf_range(gap.x, gap.y)
+
+
+## Lerp between a start and end value by the current difficulty.
+func _ramp(a: float, b: float) -> float:
+	return lerpf(a, b, GameManager.difficulty())
+
+
+func _ramp2(a: Vector2, b: Vector2) -> Vector2:
+	return a.lerp(b, GameManager.difficulty())
+
+
+# --- Alien beam --------------------------------------------------------------
+
+## Schedule a beam for once everything already spawned has passed the hero,
+## and hold back new patterns until it has finished firing.
+func _plan_beam() -> void:
+	var speed := maxf(GameManager.scroll_speed(), GameManager.START_SPEED)
+	var warn := _ramp(beam_warn.x, beam_warn.y)
+	var fire := _ramp(beam_fire.x, beam_fire.y)
+	# Starts when the last pattern's right edge is behind the hero.
+	_beam_at = maxf(distance, _last_right_world - HERO_X + HERO_HALF.x + 8.0)
+	# Speed keeps rising; overestimate distance covered while it runs, plus a
+	# short breather before the next obstacle reaches the hero.
+	var beam_end := _beam_at + speed * 1.15 * (warn + fire + 0.45)
+	# A pattern spawned at the right edge reaches the hero after this much.
+	var travel := SCREEN_W - (HERO_X + HERO_HALF.x + 10.0)
+	_next_spawn_at = maxf(_next_spawn_at, beam_end - travel)
+	_beam_plan = {"warn": warn, "fire": fire, "end": beam_end}
+
+
+func _fire_beam() -> void:
+	var y := HERO_Y_MIN + randf() * (HERO_Y_MAX - HERO_Y_MIN)
+	if is_instance_valid(_player):
+		y = _player.global_position.y + 1.0
+	var beam: AlienBeam = ALIEN_BEAM_SCENE.instantiate()
+	beam.configure(_player, y, _beam_plan.warn, _beam_plan.fire)
+	_add(beam)
+	# The beam aims at the hero, who only has to sidestep it: the next
+	# zapper's opening must be reachable from near the beam line, starting
+	# from where the hero is when the beam ends.
+	_prev_passages = [Vector2(y - 40.0, y + 40.0)]
+	_prev_right_world = _beam_plan.end + HERO_X
+	var interval := _ramp2(beam_interval_start, beam_interval_end)
+	_next_beam_time = GameManager.elapsed + _beam_plan.warn + _beam_plan.fire \
+			+ randf_range(interval.x, interval.y)
+	_beam_at = -INF
 
 
 ## Spawns one pattern starting at x = left (screen coords). Returns its width.
@@ -113,7 +200,7 @@ func _spawn_pattern(left: float) -> float:
 		var w := _pattern_taxi(left)
 		if w > 0.0:
 			return w
-	if randf() < zapper_pattern_chance:
+	if randf() < _ramp(zapper_pattern_chance.x, zapper_pattern_chance.y):
 		return _pattern_zapper(left)
 	return _pattern_civilian_arc(left)
 
@@ -123,7 +210,8 @@ func _spawn_pattern(left: float) -> float:
 func _pattern_zapper(left: float) -> float:
 	var z: Zapper = ZAPPER_SCENE.instantiate()
 	var angle: float = ANGLES.pick_random()
-	var length := randf_range(zapper_length_min, zapper_length_max)
+	var lengths := _ramp2(zapper_length_start, zapper_length_end)
+	var length := randf_range(lengths.x, lengths.y)
 	z.configure(length, angle)
 	var half := z.half_extents()
 	z.position = Vector2(left + half.x, _zapper_y(half.y, left))
@@ -217,9 +305,10 @@ func _risky_spot(z: Zapper, length: float, angle_deg: float, k: String):
 	var half_x := Civilian.sprite_half(k).x + 3.0
 	var top := Civilian.top_extent(k)
 	var bottom := Civilian.bottom_extent(k)
+	var risky := _ramp2(risky_distance_start, risky_distance_end)
 	for i in 20:
 		var t := randf_range(-0.4, 0.4) * length
-		var d := randf_range(risky_distance_min, risky_distance_max)
+		var d := randf_range(risky.x, risky.y)
 		var side := 1.0 if randf() < 0.5 else -1.0
 		var p := z.position + along * t + normal * d * side
 		# Keep the sprite, bubble and label on screen.
@@ -227,7 +316,7 @@ func _risky_spot(z: Zapper, length: float, angle_deg: float, k: String):
 			continue
 		if p.x - half_x < z.position.x - z.half_extents().x - 40.0:
 			continue  # don't hang far out in front of the zapper
-		if _distance_to_zapper(p, z, length, a) < risky_distance_min - 1.0:
+		if _distance_to_zapper(p, z, length, a) < risky.x - 1.0:
 			continue
 		var sweep := _sweep_through(z, length, a, p, Civilian.grab_half_height(k))
 		if verify_paths and sweep.is_empty():
