@@ -10,6 +10,9 @@ const ZAPPER_SCENE := preload("res://scenes/zapper.tscn")
 const TEST_ZAPPER_INTERVAL := 1.6
 const ZAPPER_ANGLES := [0.0, 90.0, 45.0, -45.0]
 var _zapper_timer := 1.5
+const CIVILIAN_SCENE := preload("res://scenes/civilian.tscn")
+const TEST_CIVILIAN_INTERVAL := 1.1
+var _civilian_timer := 0.8
 
 var _started := false
 var _can_restart := false
@@ -40,13 +43,18 @@ func _process(delta: float) -> void:
 		if _zapper_timer <= 0.0:
 			_zapper_timer = TEST_ZAPPER_INTERVAL
 			_spawn_test_zapper()
+		_civilian_timer -= delta
+		if _civilian_timer <= 0.0:
+			_civilian_timer = TEST_CIVILIAN_INTERVAL
+			_spawn_test_civilian()
 	if not _started:
 		info.text = "Hold SPACE / click to fly"
 	elif player.is_alive:
-		info.text = "vel %4d   t %5.1f s   speed %3d" % [
-			player.velocity.y, GameManager.elapsed, GameManager.scroll_speed()]
+		info.text = "saved %d   t %5.1f s   speed %3d" % [
+			GameManager.score, GameManager.elapsed, GameManager.scroll_speed()]
 	elif _can_restart:
-		info.text = "Hit the street!  Press SPACE to retry"
+		info.text = "Saved %d (best %d)  Press SPACE to retry" % [
+			GameManager.score, GameManager.best_score]
 
 
 func _spawn_test_zapper() -> void:
@@ -57,6 +65,14 @@ func _spawn_test_zapper() -> void:
 	z.position = Vector2(480.0 + half.x, randf_range(half.y + 4.0, 246.0 - half.y))
 	add_child(z)
 	move_child(z, player.get_index())  # draw zappers behind the hero
+
+
+func _spawn_test_civilian() -> void:
+	var c: Civilian = CIVILIAN_SCENE.instantiate()
+	var half := c.half_extents()
+	c.position = Vector2(480.0 + half.x, randf_range(half.y + 4.0, 240.0 - half.y + 14.0))
+	add_child(c)
+	move_child(c, player.get_index())
 
 
 func _on_player_died() -> void:

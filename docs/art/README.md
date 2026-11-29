@@ -20,7 +20,7 @@ This folder holds the raw downloaded asset packs for **Rush Hour Rescue**. Every
 | `effects/pixel-explosions/` | Jet Plane Sprites, Effects, and Tilesets (effects only) | cptdrunkbear | CC0 | https://opengameart.org/content/jet-plane-sprites-effects-and-tilesets | Crash, explosion, and smoke animations |
 | `ui/pixel-simplicity-gui/` | Simple Pixel GUI (Programmer Art) | domsson | CC0 | https://opengameart.org/content/simple-pixel-gui-programmer-art | Button and panel frames for the menus |
 | `fonts/boxy-bold/` | Boxy Bold TrueType Font | William Thompson (from Clint Bellanger's original) | CC0 | https://opengameart.org/content/boxy-bold-truetype-font | Title and heading font |
-| `fonts/public-pixel/` | Public Pixel Font | GGBotNet | CC0 | https://opengameart.org/content/public-pixel-font | Body, HUD, and button text |
+| `fonts/public-pixel/` | Public Pixel Font | GGBotNet | CC0 | https://opengameart.org/content/public-pixel-font | Body, HUD, and button text. **Used since Step 5 (HELP! bubbles), credited in CREDITS.md.** |
 | `audio/music-5-action-chiptunes/` | 5 Chiptunes (Action) | Juhani Junkala (SubspaceAudio) | CC0 | https://opengameart.org/content/5-chiptunes-action | Title music (`title_screen.mp3`), gameplay loop (`level1`–`level3`), game over (`ending.mp3`) |
 | `audio/sfx-512-8bit/` | 512 Sound Effects (8-bit style) | Juhani Junkala (SubspaceAudio) | CC0 | https://opengameart.org/content/512-sound-effects-8-bit-style | Rescue, crash, laser, warning, and UI sounds |
 

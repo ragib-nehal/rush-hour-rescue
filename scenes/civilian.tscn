@@ -1,0 +1,18 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/civilian.gd" id="1_script"]
+
+[node name="Civilian" type="Node2D"]
+script = ExtResource("1_script")
+variant = -1
+
+[node name="Body" type="Node2D" parent="."]
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Body"]
+
+[node name="RescueArea" type="Area2D" parent="."]
+collision_layer = 4
+collision_mask = 1
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RescueArea"]

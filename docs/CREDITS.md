@@ -12,6 +12,7 @@ This file is the source for GDD section 10. The assignment requires that signifi
 
 The mothership is drawn in code (`scripts/mothership.gd`), so it has no art credit. The UFO Boss Set is not used for it.
 The zapper laser beam is also drawn in code (`scripts/zapper.gd`). The UFO Set's `laser_beam.png` is not used; only the ChatGPT `zapper_emitter.png` is.
+Until the ChatGPT civilian sprites arrive, the civilians are a placeholder drawn in code (`scripts/civilian.gd`, 12×20 px, 4 colour variants), along with their tractor-beam bubble and HELP! speech bubble. The GrafxKid sprites are not used.
 
 Third-party packs downloaded for possible use are listed in `docs/art/README.md`. Each one moves into this table once the game actually uses it.
 
@@ -25,7 +26,7 @@ Third-party packs downloaded for possible use are listed in `docs/art/README.md`
 
 | Font | Creator / Source | License | Link | Used for |
 |------|------------------|---------|------|----------|
-| | | | | |
+| Public Pixel (`assets/fonts/PublicPixel.ttf`) | GGBotNet (OpenGameArt) | CC0 | https://opengameart.org/content/public-pixel-font | "HELP!" speech bubbles on civilians (since Step 5); planned for HUD and button text |
 
 ## Tools and Engine
 
@@ -46,5 +47,5 @@ Third-party packs downloaded for possible use are listed in `docs/art/README.md`
 
 | Tool | What it was used for |
 |------|----------------------|
-| Claude Code (Anthropic) | Project planning, the development roadmap, documentation templates, finding CC0 asset packs, writing the image-generation prompts, processing the AI art into clean pixel sprites, Phase 1 Step 1 setup (input actions, the `GameManager` autoload in `scripts/game_manager.gd`, the Web export preset), Phase 1 Step 2 hero movement (`scripts/player.gd`, `scenes/player.tscn`, the test bed `scenes/test_player.tscn`), and Phase 1 Step 3 scrolling background (`scenes/city_background.tscn`, `scripts/city_background.gd`, `scripts/scroll_layer.gd`, the code-drawn mothership in `scripts/mothership.gd`). **Code authorship:** I designed the game and made all the design and tuning decisions. Claude Code wrote the GDScript to my specifications, and I directed, reviewed, tuned and tested it. |
+| Claude Code (Anthropic) | Project planning, the development roadmap, documentation templates, finding CC0 asset packs, writing the image-generation prompts, processing the AI art into clean pixel sprites, Phase 1 Step 1 setup (input actions, the `GameManager` autoload in `scripts/game_manager.gd`, the Web export preset), Phase 1 Step 2 hero movement (`scripts/player.gd`, `scenes/player.tscn`, the test bed `scenes/test_player.tscn`), and Phase 1 Step 3 scrolling background (`scenes/city_background.tscn`, `scripts/city_background.gd`, `scripts/scroll_layer.gd`, the code-drawn mothership in `scripts/mothership.gd`), Phase 1 Step 4 zapper lasers (`scenes/zapper.tscn`, `scripts/zapper.gd`, the death fall in `scripts/player.gd`), and Phase 1 Step 5 civilians and scoring (`scenes/civilian.tscn`, `scripts/civilian.gd`, the `ScrollingObject` base class in `scripts/scrolling_object.gd`, the test launcher in `scripts/test_player.gd`). **Code authorship:** I designed the game and made all the design and tuning decisions. Claude Code wrote the GDScript to my specifications, and I directed, reviewed, tuned and tested it. |
 | ChatGPT image generation (OpenAI) | Generating the hero, pickups, emitter, street strip, icon, and cover art, and (planned) the civilian sprites (see Art above) |

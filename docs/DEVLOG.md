@@ -230,3 +230,45 @@ A dated record of decisions, challenges, and tuning changes. It feeds into GDD s
 **Tuning values** (starting values, not playtested yet): hit thickness 4 px, glow 9 px, emitter kill radius 6 px, pulse speed 14, death pop -60 px/s, test length 60–110 px, test interval 1.6 s.
 
 **Screenshots:** `docs/screenshots/2026-11-28_lasers.png` (1× 480×270: all 4 angles, the hero and the city)
+
+## 2026-11-28: Phase 1 Step 5, civilians and scoring
+
+**What was built:**
+- **Civilian** (`scenes/civilian.tscn`, `scripts/civilian.gd`): a New Yorker floating in a green "tractor beam" bubble, waving one arm, with a white "HELP!" speech bubble above the head. They bob gently (3 px at speed 2.2; the bob phase is randomised so civilians don't move in sync) and the arm waves at speed 4.
+- **Placeholder art:** the person is drawn in code (12×20 px, 4 colour variants of skin/shirt/hair) until my ChatGPT civilian sprites arrive. An `@export sprite_frames` slot (with a "wave" animation) is ready, and the placeholder turns itself off when it's set.
+- **Rescue:** touching a civilian calls `GameManager.rescue()` (+1 People Point) and removes them. A guard stops one civilian counting twice, and civilians can't be rescued after the hero dies or outside a run.
+- **Font:** Public Pixel (GGBotNet, CC0) copied to `assets/fonts/PublicPixel.ttf`, with antialiasing turned off on import so it stays crisp. Used for the "HELP!" text.
+- **Refactor:** a new `ScrollingObject` base class (`scripts/scrolling_object.gd`) holds the scroll-with-the-world and free-when-offscreen logic. `Zapper` and `Civilian` both extend it, so `zapper.gd` got shorter (11 lines removed).
+- **Test scene:** the temporary launcher now also sends a civilian every 1.1 s. The debug label shows People Saved, and the best score on death. The real spawner comes in Step 6 and the real HUD in Step 8.
+
+**Design decisions (and why):**
+- **Rescue radius 13 px vs the zapper's 4 px deadly core.** This asymmetry is on purpose: grabbing people should feel easy and dodging lasers should feel tight. The player is rewarded for flying toward civilians, and only punished for real laser contact.
+- **The tractor bubble explains why civilians float in mid-air:** the mothership is abducting them and the hero grabs them back. It ties the rescue to the alien-attack theme. (Suggested to me as optional flavour; TODO(ask): do I keep it?)
+- **"HELP!" bubbles** make civilians read as targets at a glance, at 320+ px/s, before any "+1" popup exists (Step 8).
+
+**Challenges and how they were solved:**
+- **My test scripts deleted my real save file.** After each run they removed `save.cfg` to clean up, which also wiped my own save (12 runs of test-scene stats from my F5 sessions). No real game data was lost, since there's no real game yet, but I changed the process: tests now back up the save first and restore it afterwards, and this is now a rule in `CLAUDE.md`.
+
+**Check result** (scripted headless test):
+- A touch gives score 1 and frees the civilian.
+- Two civilians at once give +2.
+- A civilian 60 px away is not rescued.
+- After death, a civilian on the hero is not rescued and the score stays put.
+- A civilian scrolling into the hero is rescued in 0.52 s.
+- All passed.
+
+**Tuning values** (starting values, not playtested yet): rescue radius 13 px, bob 3 px at speed 2.2, wave speed 4, HELP! text size 8, test interval 1.1 s.
+
+**Screenshots:** `docs/screenshots/2026-11-28_civilians.png` (1× 480×270: the hero, a vertical zapper and all 4 civilian variants with HELP! bubbles)
+
+## 2026-11-28: Target audience (for GDD section 2)
+
+**Who it's for:** anyone. The game is aimed at people who enjoy simple one-click mobile and arcade games like *Flappy Bird*, *Jetpack Joyride* and *Crossy Road*: games that are easy to pick up, get progressively harder, and are addicting enough that you want "one more run."
+
+**How the design serves that audience:**
+- **One button** (hold to fly, release to fall), so anyone can play in seconds, including non-gamers.
+- **Short runs** in the browser (about 1–3 minutes), with an instant restart, which feeds the "one more run" loop.
+- **Progressive difficulty:** a hidden timer ramps the scroll speed from 320 to 720 px/s, and new hazards come in as the run goes on.
+- **A high score to beat** (saved between sessions) and risky rescues near lasers give experienced players something to master.
+- **The first real audience** is CISC 3667 classmates playing on the itch.io jam page, so the game has to explain itself without me there.
+

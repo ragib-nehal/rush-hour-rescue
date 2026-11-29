@@ -1,5 +1,5 @@
 class_name Zapper
-extends Node2D
+extends ScrollingObject
 ## A laser beam between two emitters. Scrolls left with the world and kills
 ## the hero on contact. The hitbox is thinner than the visible glow so
 ## near-misses that look like misses really are misses.
@@ -19,9 +19,6 @@ extends Node2D
 const CORE := Color("fff0fa")
 const BEAM := Color("ff3fa8")
 const GLOW := Color(1.0, 0.25, 0.65, 0.35)
-
-## Extra distance past the left edge before the zapper frees itself.
-const OFFSCREEN_MARGIN := 24.0
 
 var _time := 0.0
 
@@ -69,12 +66,6 @@ func half_extents() -> Vector2:
 	var a := deg_to_rad(angle_deg)
 	var half := length / 2.0 + 14.0  # include the emitter sprites
 	return Vector2(absf(cos(a)) * half + 8.0, absf(sin(a)) * half + 8.0)
-
-
-func _physics_process(delta: float) -> void:
-	position.x -= GameManager.scroll_speed() * delta if GameManager.is_playing() else 0.0
-	if position.x + half_extents().x < -OFFSCREEN_MARGIN:
-		queue_free()
 
 
 func _process(delta: float) -> void:

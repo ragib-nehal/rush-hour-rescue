@@ -9,6 +9,7 @@ This is the CISC 3667 final project, an individual project. It is a 2D one-butto
 - **Wait for an explicit go-ahead before writing game code.** Phrases like "back to the project" don't count. Summarize and ask instead.
 - Commit and push only when asked.
 - Keep the project matching GitHub unless told otherwise. Ask before deleting or overwriting anything.
+- **Save file in tests:** the real save is `~/Library/Application Support/Godot/app_userdata/Rush Hour Rescue/save.cfg` and holds the user's own play stats. Tests must back it up first and restore it afterwards. Never just delete it (a 12-run save was lost this way on 2026-11-28).
 - **AI disclosure (decided 2026-11-28):** CREDITS says the user designed the game and made all the design and tuning decisions, and that Claude Code wrote the GDScript to their specifications, with the user directing, reviewing, tuning and testing it. Keep it accurate as the code grows.
 
 ## Key docs
