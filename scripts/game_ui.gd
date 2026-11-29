@@ -32,7 +32,7 @@ var flash: ColorRect
 var _score_label: Label
 var _best_label: Label
 var _hint: Label
-var _title_stats: Label
+var _stat_values: Array[Label] = []  # best, runs, last run on the title
 var _title_buttons: Array[Button] = []
 var _go_score: Label
 var _go_best: Label
@@ -40,6 +40,12 @@ var _go_new_best: Label
 var _go_buttons: Array[Button] = []
 var _pause_buttons: Array[Button] = []
 var _time := 0.0
+var _sound_buttons: Array[Button] = []
+var _reset_button: Button
+var _reset_armed := false
+var _reset_token := 0  # so an old timer can't cancel a newer press
+## Second press of RESET must come within this many seconds.
+const RESET_CONFIRM_TIME := 3.0
 
 
 func _ready() -> void:
@@ -69,6 +75,8 @@ func _ready() -> void:
 
 	GameManager.score_changed.connect(_on_score_changed)
 	GameManager.state_changed.connect(_on_state_changed)
+	Sound.mute_changed.connect(_refresh_sound_buttons)
+	_refresh_sound_buttons(GameManager.muted)
 	hide_all()
 
 
@@ -90,10 +98,15 @@ func hide_all() -> void:
 	_hint_wanted = false
 
 
+func show_title_stats() -> void:
+	var stats := [GameManager.best_score, GameManager.runs_played, GameManager.last_score]
+	for i in stats.size():
+		_stat_values[i].text = str(stats[i])
+
+
 func show_title() -> void:
 	hide_all()
-	_title_stats.text = "BEST %d   RUNS %d   SAVED %d" % [
-		GameManager.best_score, GameManager.runs_played, GameManager.total_rescued]
+	show_title_stats()
 	title.show()
 	_title_buttons[0].grab_focus()
 
@@ -160,6 +173,11 @@ func _on_score_changed(score: int) -> void:
 		tween.tween_property(_score_label, "modulate", Color.WHITE, 0.4)
 
 
+func _refresh_sound_buttons(muted: bool) -> void:
+	for b in _sound_buttons:
+		b.text = "SOUND: OFF" if muted else "SOUND: ON"
+
+
 func _refresh_hud() -> void:
 	_score_label.text = "SAVED %d" % GameManager.score
 	_best_label.text = "BEST %d" % GameManager.best_score
@@ -195,14 +213,20 @@ func _build_title() -> Control:
 	box.add_child(_spacer(6))
 	_title_buttons.append(_button(box, "PLAY", func(): play_pressed.emit()))
 	_title_buttons.append(_button(box, "HOW TO PLAY", _open_how_to))
+	# SOUND and RESET share a row of half-width buttons.
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 6)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(row)
+	_sound_buttons.append(_button(row, "", Sound.toggle_mute, 72))
+	_reset_button = _button(row, "RESET", _on_reset_pressed, 72)
+	_reset_button.focus_exited.connect(_cancel_reset)
 	var quit := _button(box, "QUIT", func(): get_tree().quit())
 	quit.visible = not OS.has_feature("web")  # browsers can't close the tab
 	if quit.visible:
 		_title_buttons.append(quit)
-	_title_stats = _label("", 8, DIM, true)
-	_title_stats.position = Vector2(0, 252)
-	_title_stats.size = Vector2(480, 10)
-	c.add_child(_title_stats)
+	c.add_child(_build_stats_bar())
 	return c
 
 
@@ -219,7 +243,7 @@ func _build_how_to() -> Control:
 		["Dodge lasers and alien beams.", RED],
 		["A red line means a beam is coming: move!", RED],
 		["Don't crash into the street.", RED],
-		["ESC or P pauses.", DIM],
+		["ESC or P pauses.  M mutes sound.", DIM],
 	]:
 		box.add_child(_label(line[0], 8, line[1], true))
 	box.add_child(_spacer(6))
@@ -236,6 +260,7 @@ func _build_pause() -> Control:
 	_pause_buttons.append(_button(box, "RESUME", func(): GameManager.set_paused(false)))
 	_pause_buttons.append(_button(box, "RESTART", func(): restart_pressed.emit()))
 	_pause_buttons.append(_button(box, "MAIN MENU", func(): menu_pressed.emit()))
+	_sound_buttons.append(_button(box, "", Sound.toggle_mute))
 	box.add_child(_spacer(4))
 	box.add_child(_label("ESC TO RESUME", 8, DIM, true))
 	return c
@@ -258,6 +283,70 @@ func _build_game_over() -> Control:
 	box.add_child(_spacer(2))
 	box.add_child(_label("SPACE TO RESTART", 8, DIM, true))
 	return c
+
+
+## Lifetime stats on a dark bar over the street, so they stay readable
+## (playtest 2026-11-29: the dim text over the road was hard to read).
+func _build_stats_bar() -> Control:
+	var center := CenterContainer.new()
+	center.position = Vector2(0, 246)
+	center.size = Vector2(480, 20)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var panel := PanelContainer.new()
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(INK, 0.9)
+	sb.border_color = EDGE
+	sb.set_border_width_all(1)
+	sb.content_margin_left = 8
+	sb.content_margin_right = 8
+	sb.content_margin_top = 4
+	sb.content_margin_bottom = 3
+	panel.add_theme_stylebox_override("panel", sb)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for i in 3:
+		if i > 0:
+			row.add_child(_label("·", 8, EDGE))
+		row.add_child(_label(["BEST", "RUNS", "LAST"][i], 8, WHITE))
+		var value := _label("0", 8, YELLOW)
+		_stat_values.append(value)
+		row.add_child(value)
+	panel.add_child(row)
+	center.add_child(panel)
+	return center
+
+
+## RESET asks first: one press arms it ("SURE?"), a second press within
+## RESET_CONFIRM_TIME wipes the saved stats.
+func _on_reset_pressed() -> void:
+	if not _reset_armed:
+		_reset_armed = true
+		_reset_token += 1
+		var token := _reset_token
+		_reset_button.text = "SURE?"
+		_reset_button.add_theme_color_override("font_color", RED)
+		_reset_button.add_theme_color_override("font_focus_color", RED)
+		_reset_button.add_theme_color_override("font_hover_color", RED)
+		await get_tree().create_timer(RESET_CONFIRM_TIME).timeout
+		if token == _reset_token and _reset_armed:
+			_cancel_reset()
+		return
+	GameManager.reset_stats()
+	_reset_token += 1
+	_cancel_reset()
+	_reset_button.text = "DONE"
+	show_title_stats()
+
+
+func _cancel_reset() -> void:
+	if not is_instance_valid(_reset_button):
+		return
+	_reset_armed = false
+	_reset_button.text = "RESET"
+	for c in ["font_color", "font_focus_color", "font_hover_color"]:
+		_reset_button.remove_theme_color_override(c)
 
 
 func _open_how_to() -> void:
@@ -318,11 +407,12 @@ func _spacer(h: int) -> Control:
 	return s
 
 
-func _button(parent: Control, text: String, on_press: Callable) -> Button:
+func _button(parent: Control, text: String, on_press: Callable, width := 150) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(150, 20)
+	b.custom_minimum_size = Vector2(width, 20)
 	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	b.pressed.connect(Sound.play_ui.bind("click"))
 	b.pressed.connect(on_press)
 	parent.add_child(b)
 	return b

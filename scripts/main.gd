@@ -31,6 +31,7 @@ var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	GameManager.go_to_menu()
+	Sound.stop_game_sounds()
 	player.died.connect(_on_player_died)
 	world.child_entered_tree.connect(_on_world_child)
 	ui.play_pressed.connect(_enter_ready)
@@ -43,6 +44,7 @@ func _ready() -> void:
 	else:
 		phase = Phase.TITLE
 		ui.show_title()
+	Sound.play_music("title")
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -80,6 +82,7 @@ func _start_run() -> void:
 	phase = Phase.PLAYING
 	GameManager.start_run()
 	player.activate()
+	Sound.play_music("run")
 	ui.show_playing()
 
 
@@ -93,6 +96,7 @@ func _on_player_died() -> void:
 	phase = Phase.DEAD
 	_shake_left = SHAKE_TIME
 	ui.flash_screen()
+	Sound.stop_music()
 	GameManager.end_run()  # saves best / runs / total, emits run_ended
 
 
@@ -100,6 +104,9 @@ func _on_run_ended(score: int, is_new_best: bool) -> void:
 	await get_tree().create_timer(GAME_OVER_DELAY).timeout
 	if is_instance_valid(ui):
 		ui.show_game_over(score, is_new_best)
+		if is_new_best:
+			Sound.play_ui("new_best")
+		Sound.play_music("title")
 
 
 func _on_world_child(node: Node) -> void:

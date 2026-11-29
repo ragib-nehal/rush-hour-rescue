@@ -84,6 +84,7 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= thrust * boost * delta
 	velocity.y = clampf(velocity.y, -max_rise_speed, max_fall_speed)
 	velocity.x = 0.0
+	Sound.set_thrust(flying)
 
 	move_and_slide()
 
@@ -127,6 +128,8 @@ func die() -> void:
 	if not is_alive:
 		return
 	is_alive = false
+	Sound.set_thrust(false)
+	Sound.play("hit", 0.0)
 	velocity = Vector2(0, -60)  # small upward pop, then fall
 	trail.emitting = false
 	sprite.play("hurt")

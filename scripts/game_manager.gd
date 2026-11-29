@@ -30,6 +30,8 @@ var skip_title := false
 var best_score := 0
 var runs_played := 0
 var total_rescued := 0
+var last_score := 0  # score of the most recent finished run
+var muted := false  # sound on/off, saved with the stats
 
 
 func _ready() -> void:
@@ -85,6 +87,7 @@ func end_run() -> void:
 	var is_new_best := score > best_score
 	runs_played += 1
 	total_rescued += score
+	last_score = score
 	if is_new_best:
 		best_score = score
 	save()
@@ -116,6 +119,16 @@ func _set_state(new_state: State) -> void:
 	state_changed.emit(state)
 
 
+## Wipes best score, runs, last score and total rescued (keeps the sound
+## setting). Used by the title screen's RESET button.
+func reset_stats() -> void:
+	best_score = 0
+	runs_played = 0
+	total_rescued = 0
+	last_score = 0
+	save()
+
+
 func load_save() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(SAVE_PATH) != OK:
@@ -123,6 +136,8 @@ func load_save() -> void:
 	best_score = int(cfg.get_value("stats", "best_score", 0))
 	runs_played = int(cfg.get_value("stats", "runs_played", 0))
 	total_rescued = int(cfg.get_value("stats", "total_rescued", 0))
+	last_score = int(cfg.get_value("stats", "last_score", 0))
+	muted = bool(cfg.get_value("settings", "muted", false))
 
 
 func save() -> void:
@@ -130,6 +145,8 @@ func save() -> void:
 	cfg.set_value("stats", "best_score", best_score)
 	cfg.set_value("stats", "runs_played", runs_played)
 	cfg.set_value("stats", "total_rescued", total_rescued)
+	cfg.set_value("stats", "last_score", last_score)
+	cfg.set_value("settings", "muted", muted)
 	var err := cfg.save(SAVE_PATH)
 	if err != OK:
 		push_warning("Could not save %s (error %d)" % [SAVE_PATH, err])

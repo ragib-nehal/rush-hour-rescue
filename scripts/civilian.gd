@@ -170,5 +170,6 @@ func _on_body_entered(other: Node2D) -> void:
 	_rescued = true
 	var points: int = KINDS[kind].get("points", 1)
 	GameManager.rescue(points)
+	Sound.rescue(kind, points)
 	rescued.emit(points, global_position + body.position)
 	queue_free()

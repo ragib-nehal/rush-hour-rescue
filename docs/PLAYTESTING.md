@@ -140,3 +140,20 @@ The brief doesn't say who has to playtest or how many sessions are needed. The r
 - "start screen looks great, instructions are on point, the game buttons work, score is stil saved which is great, new effects for saving civilians and for crashing is gret. The game over screen looks good as well"
 
 **Result:** Step 8 Check passed: the full loop works (title, How to Play, play, game over, restart/menu buttons), and the best score persisted across a relaunch. Rescue popups and the crash shake/flash read well. No changes needed.
+
+### Session 7: 2026-11-29 (self-playtest)
+**Tester:** me (developer) | **Build:** sound + music + mute toggle (Phase 2 backlog #1) | **Device:** Godot editor, laptop
+
+**Quotes (my notes):**
+- "playtest went well, all audio works flawlessley, the audio on and off feature works as intended"
+
+**Result:** all sound effects and both music tracks play at the right moments, the mix (music -11 dB, thrust -17 dB) is fine, and SOUND: ON/OFF and the M key mute and unmute as intended. No changes needed.
+
+### Session 8: 2026-11-29 (self-playtest, web build)
+**Tester:** me (developer) | **Build:** local web build in the browser | **Device:** Chrome, laptop
+
+**Observation:** the title screen's BEST / RUNS / SAVED line was faded and hard to read over the street. I also wanted the third stat to be my last run's score instead of the lifetime total.
+
+**Change:** the stats now sit on a dark outlined bar with white labels and yellow numbers, and the third stat changed from the lifetime rescue total to **LAST**, the score of my most recent run (new `last_score` in `GameManager`, saved in save.cfg; the total is still saved, just not shown). I wanted to see how my last run compares with my best. `scripts/game_ui.gd` `_build_stats_bar()`. Web build re-exported.
+
+**Follow-up change (same session):** I asked for a way to reset everything. The title now has a **RESET** button next to SOUND (both half-width so the menu still fits above the stats bar). First press shows a red "SURE?", and a second press within 3 s wipes best, runs, last and total rescued (`GameManager.reset_stats()`); the sound setting is kept. Waiting 3 s or moving focus away cancels it.

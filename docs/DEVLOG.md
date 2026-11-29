@@ -448,7 +448,7 @@ Round-2 values were measured in a headless 2-minute run.
 
 ## 2026-11-29: Phase 1 Step 8, menus, HUD and saving
 
-**Built** (uncommitted, on `29261c0`; Claude Code wrote it to my PLAN.md Step 8 spec after my go-ahead "start step 8"):
+**Built** (commit `c47e123`; Claude Code wrote it to my PLAN.md Step 8 spec after my go-ahead "start step 8"):
 - **Main scene:** `scenes/main.tscn` is now `run/main_scene` in `project.godot`. `scripts/main.gd` runs the loop: Title → Ready (the hero hovers, "HOLD SPACE OR CLICK TO FLY" blinks) → the first fly press starts the run → Playing → death → Game Over 0.8 s later (`GAME_OVER_DELAY`) → Restart or Main Menu. `scenes/test_player.tscn` is kept only for headless tests.
 - **Restart and Main Menu reload the scene**, which clears every zapper, civilian and beam in one go. A new `GameManager.skip_title` flag (`scripts/game_manager.gd`) makes Restart skip the title and go straight to Ready.
 - **Screens** (`scripts/game_ui.gd`, a `CanvasLayer` with class `GameUI`): every screen is built in code with one theme and the Public Pixel font.
@@ -481,7 +481,7 @@ Round-2 values were measured in a headless 2-minute run.
 
 ## 2026-11-29: Phase 1 Step 9 (partial), web build and local test
 
-**Built** (Step 8 is still uncommitted on `29261c0`; `build/` is gitignored):
+**Built** (committed with Step 8 as `c47e123`; `build/` is gitignored):
 - Exported with `godot --headless --export-release "Web" build/web/index.html`, using the existing Web preset (Compatibility renderer, thread support off). No export errors or warnings.
 - Output: `index.html`, `index.js`, `index.wasm` (~39.5 MB), `index.pck` (~216 KB), icons and audio worklets.
 - Added an empty `build/.gdignore` so Godot never imports the build folder.
@@ -500,3 +500,33 @@ Round-2 values were measured in a headless 2-minute run.
 **Screenshots:** `docs/screenshots/2026-11-29_web_title.png`, `2026-11-29_web_gameover.png`, `2026-11-29_web_reload_saved.png`
 
 **Still open for Step 9:** the itch.io draft upload (deferred by my choice), the incognito test on itch, and an outside player trying the web build without help.
+
+## 2026-11-29: Phase 2 backlog #1, sound, music and a mute toggle
+
+**Built** (uncommitted, on `c47e123`; Claude Code wrote it to my direction):
+- **`Sound` autoload** (`scripts/sound.gd`): one music player, two pools of 8 SFX voices (the gameplay pool pauses with the game, the UI pool doesn't), a thrust loop, per-sound mix levels (music at -11 dB) and a small random pitch jitter so repeated sounds don't sound identical.
+- **Mute:** new `mute` input action (M) plus a SOUND: ON/OFF button on the Title and Pause screens. It mutes the master bus. `GameManager` saves `muted` in `save.cfg` under `[settings]`. The How to Play screen now says "M mutes sound".
+- **Hooks:**
+  - The hero has a thrust loop while flying (pitch 1.3, -17 dB) and a hit sound on death.
+  - Rescues play a chime (+1) or a double chime (+2). Cats and dogs add a meow or a bark.
+  - The alien beam plays a charge sound during the warning and a laser when it fires.
+  - Music: the title track plays on Title, Ready and Game Over, and the run track during a run. Music stops on death, then the title music and a NEW BEST! fanfare play on Game Over.
+  - Every button clicks.
+- **Sound files:** 12 in `assets/audio/` (see CREDITS Audio). 10 come from the two Juhani Junkala CC0 packs I already had in `docs/art/audio/`. Only the cat and dog sounds were downloaded new, from OpenGameArt, after checking that each page says CC0.
+
+**Design decisions:**
+- I asked ChatGPT for a sound-finding prompt and gave its output to Claude Code, saying to ignore the paths it suggested and use the best options. Reusing the packs I already had kept the style consistent and the licences simple.
+- No laser hum loop. Many zappers are on screen at once, so a hum would get annoying.
+- Pet rescues get an animal sound on top of the chime, so the 8 rescue kinds sound different as well as look different.
+- The cat and dog clips were trimmed short (0.42 s and 0.28 s) and given a light 8-bit crunch (resampled to 11 kHz + 8-bit crusher at 50% mix) so they fit the chiptune sounds.
+- Credits stay in `docs/CREDITS.md` instead of a separate `AUDIO_CREDITS.txt`, because CREDITS is the source for GDD section 10.
+
+**Challenge:** a paused thrust loop could carry over into the next scene, because the gameplay pool pauses rather than stops. Reload now calls `Sound.stop_game_sounds()`.
+
+**Testing:**
+- Headless smoke test passed: music switches, the thrust loop starts and pauses with the game, a cat rescue plays chime + meow, the beam charge plays, reload silences everything, and mute toggles the bus, updates the button text and saves. `save.cfg` was backed up and restored.
+- Web re-export: no errors, `index.pck` 2.2 MB (was ~216 KB), browser console 0 errors.
+- Listened in PLAYTESTING Session 7: "all audio works flawlessley, the audio on and off feature works as intended". Mix and choices kept as is.
+
+**Plan deviation:** PLAN.md Phase 2 scheduled sound after outside playtests. I added it before any outside playtest.
+

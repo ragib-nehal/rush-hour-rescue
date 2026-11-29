@@ -59,6 +59,7 @@ func _ready() -> void:
 	shape.position = Vector2(SCREEN_W / 2.0, 0)
 	hitbox.monitoring = false
 	hitbox.body_entered.connect(_kill)
+	Sound.play("beam_charge", 0.0)
 
 
 ## Seconds until the beam fires (0 once it has). Used by tests/HUD.
@@ -84,6 +85,8 @@ func _process(delta: float) -> void:
 			if _t >= warn_time:
 				phase = Phase.FIRE
 				hitbox.monitoring = true
+				Sound.stop("beam_charge")
+				Sound.play("beam_fire")
 		Phase.FIRE:
 			if _t >= warn_time + fire_time:
 				phase = Phase.FADE

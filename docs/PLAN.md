@@ -84,7 +84,7 @@ Each step ends with something you can run and check, and gets its own commit.
    - Game Over screen: score, "NEW BEST!", Restart (Space works), and Main Menu. Inputs are ignored for 0.5 s so a held Space doesn't skip the screen.
    - Save the high score, runs played, and total rescued.
    - *Check:* the full loop works, and the best score persists across relaunches.
-   - *(Status 2026-11-29: built, uncommitted; game-tester PASS WITH NOTES. Relaunch check passed in my hands-on test, see PLAYTESTING Session 6.)*
+   - *(Status 2026-11-29: built, committed as `c47e123`; game-tester PASS WITH NOTES. Relaunch check passed in my hands-on test, see PLAYTESTING Session 6.)*
 9. **Web build and itch.io draft**
    - Export to `build/web/` (which is gitignored) and test on a local server.
    - Upload a draft to itch.io as browser-playable, with an integer-multiple viewport of 960×540 (2× the 480×270 internal size) and fullscreen enabled. *(Changed 2026-11-28 from 1280×720.)*
@@ -99,6 +99,7 @@ Each step ends with something you can run and check, and gets its own commit.
 - Tune the game feel: thrust, gravity, the speed curve, and the beam warning time.
 - Add backlog features in priority order, based on feedback:
   1. Sound effects and music, plus a mute toggle.
+     *(Status 2026-11-29: built (uncommitted), headless and web tests passed. I still need to listen and check the mix. See DEVLOG.)*
   2. An energy meter and one powerup (a shield).
   3. A jet obstacle.
   4. A boss fight, only if everything else is done.
