@@ -6,7 +6,9 @@ This file is the source for GDD section 10. The assignment requires that signifi
 
 | Asset | Creator / Source | License | Link | Used for |
 |-------|------------------|---------|------|----------|
-| | | | | |
+| Hero "Rush" sprites (`hero_fly_1/2`, `hero_fall`, `hero_hurt`), `zapper_emitter`, `energy_orb`, `shield_bubble`, `street_tile`, `icon`, itch.io cover | **AI-generated with ChatGPT (OpenAI)** from prompts written for this project, then cleaned up (pixel grid recovered, downscaled to native resolution, alpha hardened, street road filled) | Generated for this project | originals in `docs/art/generated/` | Player character, laser emitters, pickups, street foreground, app icon, itch page cover |
+
+Third-party packs downloaded for possible use are listed in `docs/art/README.md`. Each one moves into this table once the game actually uses it.
 
 ## Audio
 
@@ -38,4 +40,5 @@ This file is the source for GDD section 10. The assignment requires that signifi
 
 | Tool | What it was used for |
 |------|----------------------|
-| Claude Code (Anthropic) | Project planning, the development roadmap, documentation templates |
+| Claude Code (Anthropic) | Project planning, the development roadmap, documentation templates, finding CC0 asset packs, writing the image-generation prompts, and processing the AI art into clean pixel sprites |
+| ChatGPT image generation (OpenAI) | Generating the hero, pickups, emitter, street strip, icon, and cover art (see Art above) |
