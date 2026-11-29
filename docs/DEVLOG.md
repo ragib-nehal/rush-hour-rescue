@@ -130,6 +130,68 @@ A dated record of decisions, challenges, and tuning changes. It feeds into GDD s
   - thrust 1500 → **2300** px/s², so the net upward acceleration went from 550 to 1350 px/s².
   - max rise speed 230 → **260** px/s.
   - Measured from a full-speed fall: the hero stops falling in 233 ms (was about 545 ms) and reaches full climb speed in 416 ms (was about 965 ms).
-  - **Result:** I retested in the editor, and the movement feels right now. Step 2's Check (movement feels good) passes. This is a self-test, not one of the 3+ outside playtest sessions.
+  - **Result:** I retested in the editor, and the movement feels right now. Step 2's Check (movement feels good) passes. This is a self-test, not an outside playtest.
 
 **Screenshots:** `docs/screenshots/2026-11-28_hero_movement.png` (1× 480×270, hero rising with the trail)
+
+## 2026-11-28: Phase 1 Step 3, scrolling NYC background
+
+**What was built:**
+- **Background scene** (`scenes/city_background.tscn`, `scripts/city_background.gd`): four City Parallax layers (Gustavo Saraiva, CC0), copied to `assets/backgrounds/` as `city_sky/far/mid/near.png`. Each is drawn at 2× (240×135 → 480×270, a full screen).
+- **Parallax speed factors** (fraction of world speed): sky 0.02, far 0.1, mid 0.25, near 0.45. The further back a layer is, the slower it moves, which gives depth.
+- **Street strip** (`assets/sprites/street_tile.png`, the ChatGPT brownstones, sidewalk and road) along the bottom at speed factor 1.0, the full world speed, so it will line up with obstacles and civilians.
+- **Scroll speed comes from `GameManager`:** `scroll_speed()` while `PLAYING`, a slow 40 px/s idle (`idle_speed`) in `MENU`, and 0 on game over. Everything freezes while paused.
+- **Custom `ScrollLayer`** (`scripts/scroll_layer.gd`) does the tiling instead of Godot's `Parallax2D` (see Challenges).
+- **Mothership** (`scripts/mothership.gd`), drawn in code at pixel scale, as PLAN.md said: a 220×26 saucer hull with a dome, a chase pattern of rim lights, a slow 2 px bob and a faint tractor-beam glow. It's decoration only.
+- **Death line** moved from y = 248 to **250** (`street_y` in `scripts/player.gd`) to match the top edge of the sidewalk in the art. I measured it from the tile's pixels.
+- **Pixel snapping** on: `2d/snap/snap_2d_transforms_to_pixel=true` in `project.godot`, so the art doesn't shimmer while scrolling.
+
+**Design decisions (and why):**
+- **I drew the mothership in code instead of using the UFO Boss Set's BigUFO.** That art is smooth, high-resolution gradient art and it clashed with the pixel style. A code-drawn saucer stays on the 480×270 pixel grid and is easy to recolor.
+- **The street moves at full world speed and the skyline layers move slower.** The street is the "ground" the hero flies over, so it has to match the obstacles and civilians that come in Steps 4–5.
+- **The background keeps moving slowly (40 px/s) in the menu**, so the title screen isn't static, and it **stops dead on game over**, so the death reads clearly.
+
+**Challenges and how they were solved:**
+- **Gap in the street with `Parallax2D`.** The built-in node only drew enough copies to cover part of the screen. Once the 180 px street tile scrolled past about 90 px, a gap of up to about 110 px opened at the right edge. I found it by sampling road pixels over 40 frames. I replaced `Parallax2D` with my own small `ScrollLayer` that draws as many tile copies as the screen needs, with offsets floored to whole pixels. Re-running the same 40-frame sample showed **0 gaps**.
+- **The mothership was invisible at first.** Its hull color `#1a1030` nearly matched the night sky, so only the lights showed. I re-colored it to a lighter gray-purple metal (`#5b5470`) with a dark underside (`#2e2840`), a rim highlight (`#a49cbc`) and a glowing dome window, and moved it down a little so it reads as a saucer.
+
+**Check result** ("scrolls smoothly with no seams"):
+- No seams: verified by the 40-frame pixel sampling test (0 gaps after the fix).
+- Smoothness by eye: **checked by me in the editor.** The scrolling and parallax looked smooth, so the Check passes.
+
+**Tuning changes (before → after):**
+- Death line y: 248 → 250.
+- Mothership hull: `#1a1030` → `#5b5470`, moved slightly lower.
+- Parallax factors 0.02 / 0.1 / 0.25 / 0.45 and the 40 px/s idle speed are starting values, not playtested.
+
+**Deviation from PLAN.md:** I swapped the planned BigUFO sprite for a code-drawn mothership, and `Parallax2D` for a custom `ScrollLayer`. Both are explained above.
+
+**Screenshots:** `docs/screenshots/2026-11-28_scrolling_city.png` (1× 480×270, mid-run with the hero, the parallax layers and the mothership)
+
+## 2026-11-28: Phase 1 Step 3 self-playtest, hero size fix
+
+**Playtest (me, in the editor):** the scrolling and parallax looked great. But the hero visibly "expanded and shrank" each time I held `fly` and let go. The released (falling) size looked right.
+
+**Cause:**
+- The ChatGPT hero frames were generated at different scales. Measured by suit and skin pixel area: the fly frames were about **1.27×** larger than `hero_fall`, and `hero_hurt` about **1.37×** larger. `hero_fly_2` was within about 3% of `hero_fly_1`.
+
+**What I tried first:**
+- Scaling `hero_fall` up 1.27× to match the fly frames. I dropped this because I preferred the smaller size.
+
+**Final fix:**
+- Downscaled the fly and hurt frames (nearest neighbour) to match `hero_fall`, as new files. The originals are untouched:
+  - `assets/sprites/hero_fly_1_small.png` 65×28
+  - `assets/sprites/hero_fly_2_small.png` 65×30
+  - `assets/sprites/hero_hurt_small.png` 49×38
+- `scenes/player.tscn` now uses the `_small` frames.
+- Added per-frame sprite offsets (`FRAME_OFFSETS` in `scripts/player.gd`, measured from the suit's centroid), so the body doesn't jump sideways when frames swap: fly frame 2 (2, -1), fall (-1, -1).
+
+**Tuning changes (before → after):**
+- Hitbox capsule: radius 7 → **6**, length 40 → **32**, position x 4 → 3, to match the smaller sprite.
+- Thrust trail position x: -30 → **-24**.
+
+**Result:**
+- The hero now stays the same size when switching between flying and falling. The scripted movement test still passes.
+- Logged as Session 1 in `docs/PLAYTESTING.md` (self-playtest).
+
+**Screenshots:** `docs/screenshots/2026-11-28_hero_size_fix.png` (4× zoom). The top row is before: holding fly on the left, released on the right. The bottom row is after the fix, with the same two states now the same size.

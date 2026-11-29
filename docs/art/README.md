@@ -10,12 +10,12 @@ This folder holds the raw downloaded asset packs for **Rush Hour Rescue**. Every
 
 | Folder | Pack | Author | License | Link | Planned use |
 |--------|------|--------|---------|------|-------------|
-| `backgrounds/city-parallax/` | City Parallax pixel art | Gustavo Saraiva | CC0 | https://opengameart.org/content/city-parallax-pixel-art | Parallax NYC night skyline (4 layers at 240×135, scaled up 5×) |
+| `backgrounds/city-parallax/` | City Parallax pixel art | Gustavo Saraiva | CC0 | https://opengameart.org/content/city-parallax-pixel-art | Parallax NYC night skyline (4 layers at 240×135, drawn at 2×). **Used since Step 3, credited in CREDITS.md.** |
 | `characters/classic-hero-and-baddies/` | Classic hero and baddies pack | GrafxKid | CC0 | https://opengameart.org/content/classic-hero-and-baddies-pack | Reference only. *(2026-11-28: civilians will be ChatGPT-generated instead of recolored from this pack.)* |
 | `characters/classic-hero/` | Classic Hero | GrafxKid | CC0 | https://opengameart.org/content/classic-hero | Extra hero poses and reference |
 | `characters/arcade-platformer/` | Arcade Platformer Assets | GrafxKid | CC0 | https://opengameart.org/content/arcade-platformer-assets | Sparkles, puffs, hearts, and score digits for the energy pickup and effects |
 | `enemies/ufo-set/` | Basic UFO Set | TheScientist | CC0 | https://opengameart.org/content/basic-ufo-set | Alien drones and small UFOs as the second obstacle type, plus the laser beam and charge-up sprites |
-| `enemies/ufo-boss-set/` | UFO Boss Set | TheScientist | CC0 | https://opengameart.org/content/ufo-boss-set | Mothership in the background, and a boss if we get that far |
+| `enemies/ufo-boss-set/` | UFO Boss Set | TheScientist | CC0 | https://opengameart.org/content/ufo-boss-set | Not used for the mothership (drawn in code instead, Step 3). Maybe a boss later. |
 | `obstacles/missile/` | Missile - 32x32 | msavioti | CC0 | https://opengameart.org/content/missile-32x32 | Alien missile obstacle (rotated to fly sideways) |
 | `effects/pixel-explosions/` | Jet Plane Sprites, Effects, and Tilesets (effects only) | cptdrunkbear | CC0 | https://opengameart.org/content/jet-plane-sprites-effects-and-tilesets | Crash, explosion, and smoke animations |
 | `ui/pixel-simplicity-gui/` | Simple Pixel GUI (Programmer Art) | domsson | CC0 | https://opengameart.org/content/simple-pixel-gui-programmer-art | Button and panel frames for the menus |

@@ -17,7 +17,7 @@ signal died
 ## hero's hair/sprite stays visible (px).
 @export var ceiling_margin := 10.0
 ## Lowest the hero's center can go before hitting the street (y, px).
-@export var street_y := 248.0
+@export var street_y := 250.0
 ## Rotation at full rise / full fall speed (degrees).
 @export var max_tilt_deg := 18.0
 ## How quickly the tilt follows velocity (higher = snappier).
@@ -28,6 +28,14 @@ signal died
 
 var is_alive := true
 var is_active := false  # false = hovering, waiting for the run to start
+
+## Per-frame sprite offsets so the hero's body stays in the same place when
+## frames swap (the generated frames have slightly different framing).
+const FRAME_OFFSETS := {
+	&"fly": [Vector2(0, 0), Vector2(2, -1)],
+	&"fall": [Vector2(-1, -1)],
+	&"hurt": [Vector2(0, 0)],
+}
 
 var _idle_time := 0.0
 var _idle_y := 0.0
@@ -43,6 +51,8 @@ func _ready() -> void:
 	_idle_y = position.y
 	_cache_hitbox_extents()
 	trail.emitting = false
+	sprite.frame_changed.connect(_apply_frame_offset)
+	sprite.animation_changed.connect(_apply_frame_offset)
 	sprite.play("fly")
 
 
@@ -108,6 +118,11 @@ func die() -> void:
 	sprite.play("hurt")
 	hitbox.set_deferred("disabled", true)
 	died.emit()
+
+
+func _apply_frame_offset() -> void:
+	var offsets: Array = FRAME_OFFSETS.get(sprite.animation, [])
+	sprite.offset = offsets[sprite.frame] if sprite.frame < offsets.size() else Vector2.ZERO
 
 
 func _cache_hitbox_extents() -> void:
