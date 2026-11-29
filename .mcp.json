@@ -5,7 +5,7 @@
       "args": ["tools/mcp-godot/src/server.mjs", "--project-root", "."],
       "env": {
         "GODOT_CLI": "/opt/homebrew/bin/godot",
-        "GODOT_MCP_PORT": "8765"
+        "GODOT_MCP_PORT": "8766"
       }
     }
   }

@@ -527,6 +527,10 @@ func _load_editor_settings() -> void:
         _auto_start = bool(settings.get_setting(AUTO_START_SETTING))
     if settings.has_setting(PORT_SETTING):
         _port = clampi(int(settings.get_setting(PORT_SETTING)), MIN_PORT, MAX_PORT)
+    # Project-level override so this project doesn't share a port with other
+    # projects (the editor setting above is global across all projects).
+    if ProjectSettings.has_setting(PORT_SETTING):
+        _port = clampi(int(ProjectSettings.get_setting(PORT_SETTING)), MIN_PORT, MAX_PORT)
 
 func _save_editor_setting(key: String, value: Variant) -> void:
     var settings := EditorInterface.get_editor_settings()
