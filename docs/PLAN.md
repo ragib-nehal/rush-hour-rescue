@@ -27,7 +27,7 @@ Rush Hour Rescue is a 2D one-button endless flyer set in New York City during an
 
 - Godot 4.7.2 with GDScript, a 2D-only project.
 - Compatibility renderer, for the best WebGL2 browser support.
-- 1280×720 viewport, with stretch mode `canvas_items` and aspect `keep`.
+- 480×270 internal viewport (pixel art), with stretch mode `viewport` and aspect `keep`. The desktop window is 1440×810 (3×). *(Changed 2026-11-28 from 1280×720 / `canvas_items`; see DEVLOG.)*
 - The Web export preset has thread support turned off, so it runs on itch.io without special headers.
 - A `ConfigFile` at `user://save.cfg` stores the high score and stats. On the web build it is kept in browser storage.
 - Art comes from CC0 packs (Kenney, OpenGameArt) plus shapes drawn in code, all credited in the GDD.
@@ -86,7 +86,7 @@ Each step ends with something you can run and check, and gets its own commit.
    - *Check:* the full loop works, and the best score persists across relaunches.
 9. **Web build and itch.io draft**
    - Export to `build/web/` (which is gitignored) and test on a local server.
-   - Upload a draft to itch.io as browser-playable, with a 1280×720 viewport and fullscreen enabled.
+   - Upload a draft to itch.io as browser-playable, with an integer-multiple viewport of 960×540 (2× the 480×270 internal size) and fullscreen enabled. *(Changed 2026-11-28 from 1280×720.)*
    - *Check:* the game plays in an incognito window, and the high score persists after a reload.
 
 **Phase 1 is done when** a stranger can open the itch link, learn how to play, play, and restart without help.

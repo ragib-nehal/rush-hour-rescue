@@ -1,0 +1,122 @@
+class_name Player
+extends CharacterBody2D
+## The hero. Hold `fly` to thrust up, release to fall.
+## Stays at a fixed x; the world scrolls past instead.
+
+signal died
+
+## Upward acceleration while `fly` is held (px/s²).
+@export var thrust := 2300.0
+## Downward acceleration at all times (px/s²).
+@export var gravity := 950.0
+## Fastest the hero can rise (px/s).
+@export var max_rise_speed := 260.0
+## Fastest the hero can fall (px/s).
+@export var max_fall_speed := 300.0
+## Gap kept above the hitbox at the top of the screen, so the
+## hero's hair/sprite stays visible (px).
+@export var ceiling_margin := 10.0
+## Lowest the hero's center can go before hitting the street (y, px).
+@export var street_y := 248.0
+## Rotation at full rise / full fall speed (degrees).
+@export var max_tilt_deg := 18.0
+## How quickly the tilt follows velocity (higher = snappier).
+@export var tilt_smoothing := 10.0
+## Idle hover bob before the run starts.
+@export var idle_bob_height := 3.0
+@export var idle_bob_speed := 3.0
+
+var is_alive := true
+var is_active := false  # false = hovering, waiting for the run to start
+
+var _idle_time := 0.0
+var _idle_y := 0.0
+var _hit_top := 0.0     # hitbox top, relative to the hero's origin
+var _hit_bottom := 0.0  # hitbox bottom, relative to the hero's origin
+
+@onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
+@onready var trail: CPUParticles2D = $Trail
+@onready var hitbox: CollisionShape2D = $CollisionShape2D
+
+
+func _ready() -> void:
+	_idle_y = position.y
+	_cache_hitbox_extents()
+	trail.emitting = false
+	sprite.play("fly")
+
+
+## Begin player control (called when the run starts).
+func activate() -> void:
+	is_active = true
+	velocity = Vector2.ZERO
+
+
+func _physics_process(delta: float) -> void:
+	if not is_alive:
+		return
+
+	if not is_active:
+		_idle_time += delta
+		position.y = _idle_y + sin(_idle_time * idle_bob_speed) * idle_bob_height
+		return
+
+	var flying := Input.is_action_pressed("fly")
+
+	velocity.y += gravity * delta
+	if flying:
+		velocity.y -= thrust * delta
+	velocity.y = clampf(velocity.y, -max_rise_speed, max_fall_speed)
+	velocity.x = 0.0
+
+	move_and_slide()
+
+	# Ceiling: the hero can touch the top of the screen but not go above it.
+	var top := ceiling_margin - _hit_top
+	if position.y < top:
+		position.y = top
+		velocity.y = maxf(velocity.y, 0.0)
+
+	# Street: touching it ends the run.
+	if position.y + _hit_bottom >= street_y:
+		position.y = street_y - _hit_bottom
+		die()
+		return
+
+	_update_visuals(flying, delta)
+
+
+func _update_visuals(flying: bool, delta: float) -> void:
+	# Tilt nose-up when rising, nose-down when falling. Only the visuals
+	# rotate; the hitbox stays level so collisions stay predictable.
+	var t := velocity.y / (max_fall_speed if velocity.y > 0.0 else max_rise_speed)
+	var target := deg_to_rad(max_tilt_deg) * t
+	sprite.rotation = lerp_angle(sprite.rotation, target, clampf(tilt_smoothing * delta, 0.0, 1.0))
+
+	trail.emitting = flying
+	var anim := "fly" if flying or velocity.y < 0.0 else "fall"
+	if sprite.animation != anim:
+		sprite.play(anim)
+
+
+func die() -> void:
+	if not is_alive:
+		return
+	is_alive = false
+	velocity = Vector2.ZERO
+	trail.emitting = false
+	sprite.play("hurt")
+	hitbox.set_deferred("disabled", true)
+	died.emit()
+
+
+func _cache_hitbox_extents() -> void:
+	var half := 0.0
+	var shape := hitbox.shape
+	if shape is CapsuleShape2D:
+		# Rotated 90° (lying flat): the radius is the vertical half-extent.
+		half = shape.radius if absf(hitbox.rotation) > 0.1 else shape.height * 0.5
+	elif shape is RectangleShape2D:
+		half = shape.size.y * 0.5
+	_hit_top = hitbox.position.y - half
+	_hit_bottom = hitbox.position.y + half

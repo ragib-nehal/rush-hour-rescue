@@ -11,7 +11,7 @@ This folder holds the raw downloaded asset packs for **Rush Hour Rescue**. Every
 | Folder | Pack | Author | License | Link | Planned use |
 |--------|------|--------|---------|------|-------------|
 | `backgrounds/city-parallax/` | City Parallax pixel art | Gustavo Saraiva | CC0 | https://opengameart.org/content/city-parallax-pixel-art | Parallax NYC night skyline (4 layers at 240×135, scaled up 5×) |
-| `characters/classic-hero-and-baddies/` | Classic hero and baddies pack | GrafxKid | CC0 | https://opengameart.org/content/classic-hero-and-baddies-pack | Civilians (recolored) and the base for the hero |
+| `characters/classic-hero-and-baddies/` | Classic hero and baddies pack | GrafxKid | CC0 | https://opengameart.org/content/classic-hero-and-baddies-pack | Reference only. *(2026-11-28: civilians will be ChatGPT-generated instead of recolored from this pack.)* |
 | `characters/classic-hero/` | Classic Hero | GrafxKid | CC0 | https://opengameart.org/content/classic-hero | Extra hero poses and reference |
 | `characters/arcade-platformer/` | Arcade Platformer Assets | GrafxKid | CC0 | https://opengameart.org/content/arcade-platformer-assets | Sparkles, puffs, hearts, and score digits for the energy pickup and effects |
 | `enemies/ufo-set/` | Basic UFO Set | TheScientist | CC0 | https://opengameart.org/content/basic-ufo-set | Alien drones and small UFOs as the second obstacle type, plus the laser beam and charge-up sprites |

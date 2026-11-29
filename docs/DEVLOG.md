@@ -56,3 +56,80 @@ A dated record of decisions, challenges, and tuning changes. It feeds into GDD s
 - **AI "pixel art" wasn't on a true pixel grid.** It was upscaled by uneven factors of about 12–50× with soft edges. I wrote a script that finds the real grid by lining up color edges, samples the center of each cell, and hardens the transparency. My first attempt (best-error fitting) picked grid cells that were too small, so I switched to edge alignment.
 - **Converting the music to OGG failed** because the local ffmpeg has no Vorbis encoder. Used the official MP3 versions instead (about 6 MB instead of 48 MB of WAV).
 - **The street strip's road was semi-transparent and came out squashed** because different cell sizes were fit for width and height. Resampled it with a single uniform cell size and filled the road with asphalt. It now tiles seamlessly.
+
+## 2026-11-28: Phase 1 Step 1, project setup
+
+**What was built:**
+- **Input actions** in `project.godot`: `fly` (Space, Up, W, left mouse button; touch works through `emulate_mouse_from_touch`) and `pause` (Esc, P). One action covers keyboard, mouse, and phone so the game stays one-button everywhere.
+- **`GameManager` autoload** (`scripts/game_manager.gd`):
+  - Run state as an enum: `MENU`, `PLAYING`, `PAUSED`, `GAME_OVER`, with signals `run_started`, `run_ended(score, is_new_best)`, `score_changed`, `state_changed`.
+  - Score: `rescue()` adds 1 point, but only while `PLAYING`.
+  - Hidden survival timer `elapsed`, which only counts while `PLAYING` (not while paused).
+  - Scroll speed: `lerp(320, 720, elapsed / 120)` px/s, clamped once the 120 s ramp is done. `difficulty()` returns that 0→1 value for later steps to use.
+  - Pause toggle on `pause`. The manager runs with `PROCESS_MODE_ALWAYS` so it can still unpause while the tree is paused.
+  - Save: `ConfigFile` at `user://save.cfg` stores `best_score`, `runs_played`, `total_rescued`. It loads on startup and saves in `end_run()`.
+- **Web export preset** (`export_presets.cfg`): `variant/thread_support=false`, output `build/web/index.html`.
+- **Display settings:** internal viewport 480×270, stretch mode `viewport`, aspect `keep`, window 1440×810 (3×). The texture filter stays Nearest.
+
+**Design decisions (and why):**
+- **480×270 internal resolution (approved today):** the art mockup (`docs/screenshots/2026-11-28_art_mockup.png`) showed that the background pack and the hero sprites mix cleanly at this size. Stretch mode `viewport` renders at 480×270 and then scales the whole frame, so pixels stay square and nothing is drawn between pixels. The 1440×810 window is an exact 3×. This replaces the 1280×720 / `canvas_items` setup in the original plan.
+- **Difficulty driven by time, not by score:** the timer is hidden, so the player feels the game speed up without having to watch a clock. Score comes only from rescues, so rescues and survival are separate goals.
+- **`rescue()` and `end_run()` are ignored outside `PLAYING`:** this makes it impossible to score after dying, or to end a run twice (which would count a run twice in the stats).
+- **Civilians will be AI-generated (decided today):** the GrafxKid sprites looked too simple next to the ChatGPT hero, so I'll generate 2–4 civilian variants with ChatGPT (prompt #5, a 24×32 waving civilian) and clean them up with `tools/art/depixel.py`, the same way as the hero.
+- **MCP editor bridge moved to port 8766** (`project.godot` `[ai_mcp_bridge]` and `.mcp.json`) so it doesn't clash with the Collect the Coins lab, which uses 8765.
+- **The `game-tester` and `docs-supervisor` subagents now run automatically after each step**, so testing and documentation happen at the same time as the code.
+
+**Challenges and how they were solved:**
+- **Pause could lock the game:** when `get_tree().paused = true`, normal nodes stop processing input, so nothing would be left to unpause. I avoided this by setting `GameManager` to `PROCESS_MODE_ALWAYS` (see the comment in `_ready()`).
+- **MCP port clash** with another project's editor bridge on 8765. Solved with the project-level port override described above.
+- No other setup problems. The export preset copied over from the lab without trouble.
+
+**Check result:**
+- The project loads headless with no errors.
+- A scripted smoke test passed: the score counts up, `rescue()` does nothing after the run ends, and `scroll_speed()` is 520 px/s at 60 s (the halfway point of 320→720).
+
+**Tuning changes (before → after):**
+- Viewport: 1280×720, `canvas_items` → 480×270, `viewport`, window 1440×810.
+- Starting values (not yet playtested): speed 320 → 720 px/s over 120 s.
+
+**Deviation from PLAN.md:** Phase 1 was planned to finish on Nov 27. Step 1 finished on Nov 28, so I'm about 1–2 days behind. Phase 2 playtesting (Nov 28–29) will have to overlap with Phase 1 Steps 2–9.
+
+**Screenshots:** none (no visible change in this step).
+
+## 2026-11-28: Phase 1 Step 2, hero movement
+
+**What was built:**
+- **Hero** (`scenes/player.tscn`, `scripts/player.gd`): a `CharacterBody2D`. Holding `fly` thrusts upward; when I let go, gravity takes over. It emits `died` when it touches the street (y = 248).
+- **Ceiling clamp:** the hero can't leave the top of the screen. A 10 px `ceiling_margin` keeps the sprite's hair visible.
+- **Sprite tilt:** ±18°, smoothed (`tilt_smoothing` = 10). It follows vertical velocity.
+- **Animations** from the ChatGPT hero sprites: fly (2 frames), fall, hurt. An orange particle trail shows only while thrusting.
+- **Idle hover bob** (3 px at speed 3) until the run starts.
+- **Test bed** (`scenes/test_player.tscn`, `scripts/test_player.gd`), set as the main scene for now: a placeholder sky, street and curb, plus a debug label that shows velocity, time and speed. The first press starts the run. After death there is a 0.5 s input lockout, then a press restarts.
+- **Step 1 fixes from the tester:** `GameManager.set_paused` no longer "resurrects" a finished run, and the web export now excludes the editor-only folders (`exclude_filter="addons/*, tools/*"` in `export_presets.cfg`).
+
+**Design decisions (and why):**
+- **Only the sprite rotates, not the body.** Tilting the whole `CharacterBody2D` also tilted the hitbox, which made collisions feel unfair. Now the tilt is purely visual.
+- **The hitbox is a capsule smaller than the sprite** (radius 7, length 40 on an 83×35 sprite), so near-misses that look like misses really are misses.
+- **All movement values are `@export`**, so I can tune the feel in the Inspector without editing code.
+- **Thrust is stronger than gravity** (1500 vs 950 px/s²), and both directions have speed caps (rise 230, fall 300 px/s). These are untested starting guesses. Thrust has to beat gravity, so holding gives a net upward acceleration of 550 px/s². The fall cap is higher than the rise cap so that letting go feels decisive and climbing stays controllable. Both get tuned in playtesting.
+- **0.5 s restart lockout:** this comes from PLAN.md Step 8. It stops a held or mashed button from skipping straight past the death into a new run.
+
+**Challenges and how they were solved:**
+- **The hero's head went offscreen at the ceiling.** The first screenshot showed that clamping by the hitbox let the sprite's hair stick out past the top, because the sprite is taller than the hitbox. I added the 10 px `ceiling_margin`.
+- **The tilted hitbox** (see above). Fixed by rotating only the sprite.
+- **Autoload timing in the test harness:** the scripted test had to wait one frame before `GameManager` was registered.
+- **"No main scene defined" error** when pressing Play. Fixed by setting `test_player.tscn` as the main scene until the real game scene exists.
+
+**Check result:**
+- In a scripted headless run, holding `fly` reaches the ceiling. Releasing from there hits the street in about 0.93 s, which ends the run.
+- **Hands-on test (me, in the Godot editor):** everything worked. But the hero didn't climb fast enough when I pressed Space, so it took more effort than it should to stay in the air. Fixed by the thrust change below.
+
+**Tuning changes (before → after):**
+- Starting values: thrust 1500 px/s², gravity 950 px/s², max rise 230 px/s, max fall 300 px/s, ceiling margin 0 → 10 px, tilt ±18°.
+- **After my hands-on test (flying felt unresponsive):**
+  - thrust 1500 → **2300** px/s², so the net upward acceleration went from 550 to 1350 px/s².
+  - max rise speed 230 → **260** px/s.
+  - Measured from a full-speed fall: the hero stops falling in 233 ms (was about 545 ms) and reaches full climb speed in 416 ms (was about 965 ms).
+  - **Result:** I retested in the editor, and the movement feels right now. Step 2's Check (movement feels good) passes. This is a self-test, not one of the 3+ outside playtest sessions.
+
+**Screenshots:** `docs/screenshots/2026-11-28_hero_movement.png` (1× 480×270, hero rising with the trail)

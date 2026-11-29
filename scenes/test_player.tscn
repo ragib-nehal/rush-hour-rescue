@@ -1,0 +1,35 @@
+[gd_scene format=3 uid="uid://bjfc8oaogureh"]
+
+[ext_resource type="Script" uid="uid://cw026cu7ke6e0" path="res://scripts/test_player.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2_player"]
+
+[node name="TestPlayer" type="Node2D" unique_id=1494598611]
+script = ExtResource("1_script")
+
+[node name="Sky" type="ColorRect" parent="." unique_id=1919194498]
+offset_right = 480.0
+offset_bottom = 270.0
+color = Color(0.11, 0.07, 0.22, 1)
+
+[node name="Street" type="ColorRect" parent="." unique_id=98048329]
+offset_top = 248.0
+offset_right = 480.0
+offset_bottom = 270.0
+color = Color(0.2, 0.2, 0.25, 1)
+
+[node name="Curb" type="ColorRect" parent="." unique_id=673022526]
+offset_top = 248.0
+offset_right = 480.0
+offset_bottom = 251.0
+color = Color(0.55, 0.55, 0.65, 1)
+
+[node name="Player" parent="." unique_id=935451834 instance=ExtResource("2_player")]
+position = Vector2(110, 120)
+
+[node name="Info" type="Label" parent="." unique_id=326381737]
+offset_left = 4.0
+offset_top = 2.0
+offset_right = 476.0
+offset_bottom = 14.0
+theme_override_font_sizes/font_size = 8
+text = "Hold SPACE / click to fly"
