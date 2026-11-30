@@ -15,7 +15,7 @@ This is the CISC 3667 final project, an individual project. It is a 2D one-butto
 ## Key docs
 - `docs/PLAN.md` has the full plan: 3 phases, with Phase 1 broken into 9 steps, each with a "Check" line.
 - `docs/DEVLOG.md`, `docs/CREDITS.md`, and `docs/PLAYTESTING.md` hold the evidence for the GDD. Keep them current.
-- `docs/GDD.md` stays blank until Phase 3.
+- `docs/GDD.md` holds the approved GDD outline, with the images each section needs. The final GDD is written as a **Google Doc** in the style of the user's earlier Eco Journey GDD (in their Drive).
 - `docs/art/README.md` lists the CC0 asset library, with sources and licenses. Godot ignores this folder via `docs/art/.gdignore`.
 
 ## Subagents (`.claude/agents/`)
@@ -33,8 +33,17 @@ This is the CISC 3667 final project, an individual project. It is a 2D one-butto
 - **Local MCP:** `.mcp.json` points to `tools/mcp-godot`. Its editor addon `addons/ai_mcp_bridge` prints harmless "Unicode parsing error … NUL" warnings. It now uses port **8766**, set by `[ai_mcp_bridge] port` in `project.godot` (a project override added to `bridge_panel.gd`) and in `.mcp.json`, so it doesn't clash with the Collect the Coins lab on 8765.
 - `docs/.gdignore` keeps Godot from importing anything under `docs/`.
 
-## Status (as of 2026-11-28)
-**Done:** planning, repo setup, docs templates, the art and audio library, the processed sprites, both subagents, and **Phase 1 Step 1** (the `fly` and `pause` input actions, the `GameManager` autoload in `scripts/game_manager.gd`, and the Web export preset at `build/web/index.html`).
-We are behind schedule: Phase 1 was planned for Nov 27.
+## Status (as of 2026-11-30)
+**The game is essentially done.** Phase 1 (Steps 1–9) and the Phase 2 sound, music and mute work are committed. The game is live at https://ragib-nehal.itch.io/rush-hour-rescue and passed a fresh-browser test.
+- First outside playtest (a classmate, on phone and PC) led to two fixes, both in `a933ba8`: hero thrust 1900, recovery_boost 2.4, max_rise 250, and the dog bark playing 0.15 s after the chime.
+- Latest commit: `088a320`.
 
-**Next:** Phase 1 Steps 2–9 (see `docs/PLAN.md`). Still get an explicit go-ahead per step. Commit each step separately, but only when asked.
+**Now:** writing the GDD, plus small tweaks only if needed. Code changes still need an explicit go-ahead.
+
+**Open items:**
+1. Paste the fixed description into itch, and set the itch background to repeat-x with colour #1a103e.
+2. The user's hands-on check of the new thrust and the dog bark.
+3. One person playing from the itch link without help.
+4. The GDD images still to make (listed at the end of `docs/GDD.md`).
+5. Draft the GDD as a Google Doc.
+6. Submit to the class jam before class on Dec 1. The user said to leave this for now.
