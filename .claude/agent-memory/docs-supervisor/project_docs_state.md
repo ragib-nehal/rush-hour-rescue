@@ -1,6 +1,6 @@
 ---
 name: project-docs-state
-description: What the docs already cover and which gaps recur for Rush Hour Rescue (as of 2026-11-29, after Step 8)
+description: What the docs already cover and which gaps recur for Rush Hour Rescue (as of 2026-11-30, after the itch upload)
 metadata:
   type: project
 ---
@@ -33,3 +33,5 @@ Update 2026-11-29 (Step 9 partial): DEVLOG has a Step 9 entry (web export, OneDr
 Update 2026-11-29 (Phase 2 sound): Steps 8-9 committed as c47e123 (DEVLOG + PLAN fixed). CREDITS Audio table filled (12 files: 8 Junkala SFX, 2 Junkala music, IgnasD meow, Morris/HaelDB dog bark used under CC0); no separate AUDIO_CREDITS.txt by design. kitten_mew (AntumDeluge) is library-only in docs/art/README.md. DEVLOG has the "Phase 2 backlog #1" sound entry (uncommitted, fill hash next run). Open TODO(ask): the user's listen/mix check (music -11 dB, thrust -17 dB). game-tester has not run on sound. Boxy Bold still unused.
 
 Update 2026-11-30 (first outside playtest): sound + stats bar/RESET committed as 951f2dd (DEVLOG sound hash fixed). DEVLOG has "2026-11-30: First outside playtest" (thrust 2300/2.0/260 -> 1900/2.4/250 with candidate table; dog bark 0.15 s delay, +2 dB). PLAYTESTING has Session 9 (a classmate, phone + PC, NO name) + rows 11 (thrust) and 12 (bark), uncommitted on 951f2dd, awaiting the user's hands-on check. Checklist concept 1 now ✅ (touch tested), presentation row leads with the thrust story. CREDITS AI row now covers stats bar/RESET and the 11-30 fixes. Open: TODO(ask) how the classmate got the build onto his phone + whether he needed help; Session 8 changes (stats bar, RESET) have no iteration-table row; no DEVLOG entry for the itch page text/cover in 951f2dd (who wrote ITCH_PAGE.md text is unknown); zip build/rush-hour-rescue-web.zip is stale (11-29); itch upload still not done.
+
+Update 2026-11-30 (itch upload, Step 9 complete): Session 9 fixes committed as a933ba8 (DEVLOG + PLAYTESTING rows 11-12 cite it; rows still await the user's hands-on result). DEVLOG has "Phase 1 Step 9 complete" (itch page https://ragib-nehal.itch.io/rush-hour-rescue, fresh-browser Playwright test = incognito equivalent, page background made by a Claude Code Godot Image script from the game's own art). CREDITS: background note under Art + AI row. Checklist: jam page 🟡 (live, all 5 items), screenshots ✅ through Step 9, GDD outline noted (final GDD = Google Doc). Open TODO(ask): jam submission done?; background repeat-x fix applied?; Mobile friendly tick (classmate played on phone); how classmate got the build; itch How to play lists pods as both +1 and +2. Still missing: an outside player on the itch link without help.

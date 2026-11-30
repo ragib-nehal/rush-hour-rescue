@@ -15,8 +15,8 @@ Aliens are abducting New York. Fly in and save who you can!
 Rush Hour Rescue is a one-button endless flyer. Hold to fly up, let go to drop, and weave between laser zappers to grab everyone you can.
 
 **How to play**
-- **Hold SPACE, W, UP or the mouse button** to fly up. Let go to drop.
-- **Touch** floating people, dogs, cats and alien pods to rescue them (+1).
+- **Hold SPACE, W, UP, the mouse button or your finger** to fly up. Let go to drop.
+- **Touch** floating people, dogs and cats to rescue them (+1).
 - Burning taxis on the street and people in alien pods are riskier, so they're worth **+2**.
 - **Dodge** the laser zappers and don't crash into the street.
 - When a **red dashed line** appears, an alien saucer is about to fire a beam across the screen. Move!

@@ -1,1 +1,1 @@
-- [Docs state and recurring gaps](project_docs_state.md) — what is documented through the first outside playtest (11-30), and the gaps to re-check each run
+- [Docs state and recurring gaps](project_docs_state.md) — what is documented through the itch upload (11-30), and the gaps to re-check each run
