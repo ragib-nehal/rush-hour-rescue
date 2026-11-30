@@ -27,7 +27,7 @@ const MUSIC := {
 const MUSIC_DB := -11.0
 const THRUST_DB := -17.0
 const VOLUME := {
-	"rescue": -3.0, "rescue_double": -2.0, "cat": -1.0, "dog": -1.0,
+	"rescue": -3.0, "rescue_double": -2.0, "cat": -1.0, "dog": 2.0,
 	"beam_charge": -5.0, "beam_fire": -3.0, "hit": -1.0, "click": -6.0,
 	"new_best": -2.0,
 }
@@ -80,10 +80,19 @@ func stop(sfx_name: String) -> void:
 
 
 ## Rescue sounds: a chime, plus a meow or bark for pets.
+## The bark is short and front-loaded, so it was masked by the chime when both
+## started together (outside playtest 2026-11-30: "can't hear the dog"). It now
+## waits for the chime's loud start to pass. The timer pauses with the game.
+const BARK_DELAY := 0.15
+
+
 func rescue(kind: String, points: int) -> void:
 	play("rescue_double" if points >= 2 else "rescue")
-	if kind == "cat" or kind == "dog":
-		play(kind, 0.08)
+	if kind == "cat":
+		play("cat", 0.08)
+	elif kind == "dog":
+		await get_tree().create_timer(BARK_DELAY, false).timeout
+		play("dog", 0.08)
 
 
 func play_music(music_name: String) -> void:

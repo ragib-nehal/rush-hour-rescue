@@ -6,15 +6,21 @@ extends CharacterBody2D
 signal died
 
 ## Upward acceleration while `fly` is held (px/s²).
-@export var thrust := 2300.0
+## Lowered 2300 -> 1900 after an outside playtest (2026-11-30, phone + PC):
+## "acceleration too quick", controls felt too sensitive to taps. 1700 was
+## softer still but made late-game gaps unreachable when pulling out of a dive.
+@export var thrust := 1900.0
 ## Thrust multiplier while still falling, so pulling out of a dive is quick
 ## (playtest 2026-11-29: recovering from a fall felt sluggish). Only applies
 ## until the hero starts rising, so normal climbing feels the same.
-@export var recovery_boost := 2.0
+## Raised 2.0 -> 2.4 with the lower thrust (outside playtest 2026-11-30), so
+## pulling out of a dive stays about as quick as before while taps from a
+## hover are softer. 1.4 and 1.8 left late-game gaps unreachable.
+@export var recovery_boost := 2.4
 ## Downward acceleration at all times (px/s²).
 @export var gravity := 950.0
 ## Fastest the hero can rise (px/s).
-@export var max_rise_speed := 260.0
+@export var max_rise_speed := 250.0
 ## Fastest the hero can fall (px/s).
 @export var max_fall_speed := 300.0
 ## Gap kept above the hitbox at the top of the screen, so the

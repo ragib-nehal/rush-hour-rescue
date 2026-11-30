@@ -44,6 +44,7 @@ Full sources and licenses: https://github.com/ragib-nehal/rush-hour-rescue/blob/
 - **Embed options:** Viewport **960 × 540**, tick **Fullscreen button**, leave "Automatically start on page load" off (the player clicks to start, which also unlocks browser audio). **Mobile friendly** stays unticked because the game needs a keyboard or mouse.
 - **SharedArrayBuffer support:** leave **off** (the build is single-threaded)
 - **Cover image:** `docs/art/itch_cover.png` (1260×1000, 2× the 630×500 itch size; `itch_cover_630x500.png` is the exact-size copy). Made from the ChatGPT `generated/cover.png` with the title added in Public Pixel.
+- **Page background (Edit theme):** `docs/art/itch_background.png` (2880×680, the game's 2× pixel scale). Built from the game's own art (City Parallax layers, street tile, hero, rescue sprites, and a mothership drawn in the in-game colours). Position **top center**, repeat **horizontally** (it tiles seamlessly). Background colour **#1a103e**, the sky colour, so the rest of the page blends into the faded street.
 - **Screenshots:** `docs/screenshots/2026-11-29_web_title.png`, `2026-11-29_step8_hud_popup.png`, `2026-11-29_alien_beam_warning.png`, `2026-11-29_web_gameover.png`
 - **Genre:** Action. **Tags:** endless-runner, one-button, pixel-art, superhero, aliens, flying, arcade
 - **Visibility:** Draft or Restricted until it's tested in an incognito window, then submit to the class jam: https://itch.io/jam/cisc-3667-f26-final-project-submission

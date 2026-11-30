@@ -503,7 +503,7 @@ Round-2 values were measured in a headless 2-minute run.
 
 ## 2026-11-29: Phase 2 backlog #1, sound, music and a mute toggle
 
-**Built** (uncommitted, on `c47e123`; Claude Code wrote it to my direction):
+**Built** (committed as `951f2dd`; Claude Code wrote it to my direction):
 - **`Sound` autoload** (`scripts/sound.gd`): one music player, two pools of 8 SFX voices (the gameplay pool pauses with the game, the UI pool doesn't), a thrust loop, per-sound mix levels (music at -11 dB) and a small random pitch jitter so repeated sounds don't sound identical.
 - **Mute:** new `mute` input action (M) plus a SOUND: ON/OFF button on the Title and Pause screens. It mutes the master bus. `GameManager` saves `muted` in `save.cfg` under `[settings]`. The How to Play screen now says "M mutes sound".
 - **Hooks:**
@@ -530,3 +530,49 @@ Round-2 values were measured in a headless 2-minute run.
 
 **Plan deviation:** PLAN.md Phase 2 scheduled sound after outside playtests. I added it before any outside playtest.
 
+## 2026-11-30: First outside playtest, thrust retune and dog bark fix
+
+**Playtest** (PLAYTESTING Session 9): a classmate played the web build on **his phone and his computer**, so touch was tested for the first time. His feedback:
+- The game was "sensitive to touch" and "the acceleration was too quick" at the start.
+- The dog sound didn't seem to work. The meow was very noticeable, but he couldn't hear the dog. I checked and couldn't hear it either.
+
+Both fixes are uncommitted, on `951f2dd`. Claude Code wrote the code changes to my direction; I made the tuning decisions.
+
+### Change 1: softer hero thrust (`scripts/player.gd`)
+
+**Diagnosis:** thrust was 2300 px/s² against gravity 950, and `recovery_boost` 2.0 doubled it while falling. So a full fall flipped to a full climb in about 0.25 s, and a 0.1 s tap from a hover rose 26 px. On a touchscreen a short tap is the normal input, so the hero jumped too much.
+
+**Iterations:**
+1. **1700 / boost 1.4 / max rise 240.** Taps got much softer (a 0.1 s tap rose 9 px). But game-tester's reachability sweep (real `Spawner`, 5 seeds, at 120/150/180 s, time to reach = (gap + 32) / speed) found that if the hero was already falling, many fast gaps became impossible: falling at 200 px/s, **272 of 361** upward transitions were unreachable at 180 s (old physics: 3). The spawner's `VERTICAL_REACH_SPEED` (170 px/s) estimate was calibrated to the old, snappier dive recovery.
+2. **Boost 1.8:** still 128/361 (falling 200 px/s) and 327/361 (falling 300 px/s) unreachable at 180 s.
+3. **Compared candidates:**
+
+| thrust / boost / max rise | 0.1 s tap from hover | unreachable at 180 s, falling 200 | falling 300 |
+|---|---|---|---|
+| 2300 / 2.0 / 260 (old) | 26 px | 3 / 361 | 5 / 361 |
+| 1700 / 1.8 / 240 | 11 px | 128 / 361 | 327 / 361 |
+| **1900 / 2.4 / 250 (chosen)** | **19 px** | **4 / 361** | **33 / 361** |
+| 2000 / 2.3 / 250 | 21 px | 4 / 361 | 17 / 361 |
+
+All candidates except 1700/1.8 had 0 unreachable gaps at 120 s and 150 s.
+
+**Decision:** I chose **thrust 2300 → 1900, recovery_boost 2.0 → 2.4, max rise 260 → 250**.
+- Taps are about 25% smaller: a 0.1 s tap from a hover 26 → 19 px, and 22 → 17 px while slowly falling.
+- Hover to full climb takes 0.19 → 0.26 s, so the start feels less jumpy.
+- Dive recovery stays nearly as fast, because the boost only applies while falling.
+- **Trade-off I accepted:** at max difficulty (180 s), pulling out of a full-speed dive is slightly harder: 33 of 361 transitions unreachable in that worst case, against 5 before.
+- **Alternative I rejected:** lowering the spawner's reach estimate to match softer physics. It would have made late-game layouts sparser.
+
+**Testing:** final game-tester run **PASS WITH NOTES**. The full loop was OK, and `save.cfg` was backed up and restored byte-identical.
+
+### Change 2: the dog bark was masked by the chime (`scripts/sound.gd`)
+
+**Cause (found by measuring the WAVs):** the `0.08` in `play(kind, 0.08)` was pitch jitter, not a delay, so the bark and the rescue chime started at the same moment. The bark (0.28 s) has all its energy in its first ~60 ms, which is exactly where the chime (`rescue.wav`, 0.21 s) is loudest, so the chime covered it. The meow (0.42 s) has a second loud peak at ~0.28 s, after the chime ends, which is why the cat was easy to hear.
+
+**Fix:** the bark now plays `BARK_DELAY` = 0.15 s after the chime, using a timer that pauses with the game. Dog volume -1 → +2 dB. The cat is unchanged.
+
+**Testing:** game-tester confirmed the dog starts ~0.15 s after the chime, the cat is immediate, pausing holds the bark until resume, and there are no errors when restarting or dying right after a dog rescue. Minor, harmless note: restarting within 0.15 s of a dog rescue could let the bark play at the start of the new run.
+
+**Still open:**
+- TODO(ask): my own hands-on check of the new thrust on phone and PC, and a listen to the bark on real speakers and a phone.
+- Web build re-exported to `build/web` on 2026-11-30 with no errors. `build/rush-hour-rescue-web.zip` is still the 2026-11-29 build and has to be rebuilt before the itch upload.

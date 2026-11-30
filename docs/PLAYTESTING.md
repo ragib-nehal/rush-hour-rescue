@@ -4,7 +4,7 @@ This file is the evidence for GDD section 8 and for the "Playtesting and Iterati
 
 ## Who playtests
 
-The brief doesn't say who has to playtest or how many sessions are needed. The rubric asks for "evidence of feedback and meaningful improvements", and the presentation asks for "changes you made based on playtesting, feedback, or development". So my own playtests count when they lead to a change and a result. Outside playtests make the evidence stronger. I plan to have a friend play once the game is minimally playable (around Step 6–8). The jam section also says to check that other players can access and play the game without my help, which needs at least one outside tester on the web build.
+The brief doesn't say who has to playtest or how many sessions are needed. The rubric asks for "evidence of feedback and meaningful improvements", and the presentation asks for "changes you made based on playtesting, feedback, or development". So my own playtests count when they lead to a change and a result. Outside playtests make the evidence stronger. I planned to have a friend play once the game was minimally playable (around Step 6–8). The first outside playtest was Session 9 (2026-11-30): a classmate on his phone and his computer. The jam section also says to check that other players can access and play the game without my help, which needs at least one outside tester on the web build.
 
 ## How sessions are run
 
@@ -62,6 +62,8 @@ The brief doesn't say who has to playtest or how many sessions are needed. The r
 | 8 | Session 4 (me): "The civilians in the taxis are impossible to save since the hero just reaches the ground" | Taxi hit area 54×40 centred → 62×70 with `hit_offset` (0, -15), so the grab zone reaches ~30 px above the roof; Pattern C uses the shifted band | `6f5f7ee` | Scripted check: hero hovering at y 225 (hitbox bottom 232, death line 250) grabbed the taxi for +2 and survived. My hands-on recheck pending |
 | 9 | Session 4 (me): going from fall to flying "takes a little longer to get him back up" | New `recovery_boost = 2.0`: thrust doubled only while still falling; climbing unchanged | `6f5f7ee` | From max fall: stops in 0.08 s / 9.8 px extra drop (was ~0.22 s / ~33 px, computed). My hands-on recheck pending |
 | 10 | Session 4 (me): "sometimes get within a respectable distance but I'm not able to save them" | Grab radius people/animals 14–15 → 19–20 px, pod 19 → 25 px | `6f5f7ee` | My hands-on recheck pending |
+| 11 | Session 9 (classmate, phone + PC): the game was "sensitive to touch" and "the acceleration was too quick" at the start | Thrust 2300 → 1900 px/s², `recovery_boost` 2.0 → 2.4, max rise 260 → 250 px/s. Tried 1700/1.4/240 and 1700/1.8/240 first; both made late-game gaps unreachable when pulling out of a dive (272 and 128 of 361 at 180 s, falling 200 px/s) | uncommitted on `951f2dd` | 0.1 s tap from a hover 26 → 19 px; hover to full climb 0.19 → 0.26 s. Reachability sweep at 180 s: 4/361 unreachable falling 200 px/s (was 3), 33/361 falling 300 px/s (was 5), 0 at 120 and 150 s. game-tester PASS WITH NOTES. **Awaiting my hands-on check on phone and PC** |
+| 12 | Session 9 (classmate, then me): couldn't hear the dog; the meow was very noticeable | Bark delayed by `BARK_DELAY` 0.15 s after the chime (pausable timer); dog volume -1 → +2 dB. Cause: bark and chime started together and the bark's energy (first ~60 ms) sat under the chime's loudest part | uncommitted on `951f2dd` | game-tester: bark starts ~0.15 s after the chime, pause holds it, no errors on restart/death. **Awaiting my listening check on real speakers and a phone** |
 
 ---
 
@@ -157,3 +159,21 @@ The brief doesn't say who has to playtest or how many sessions are needed. The r
 **Change:** the stats now sit on a dark outlined bar with white labels and yellow numbers, and the third stat changed from the lifetime rescue total to **LAST**, the score of my most recent run (new `last_score` in `GameManager`, saved in save.cfg; the total is still saved, just not shown). I wanted to see how my last run compares with my best. `scripts/game_ui.gd` `_build_stats_bar()`. Web build re-exported.
 
 **Follow-up change (same session):** I asked for a way to reset everything. The title now has a **RESET** button next to SOUND (both half-width so the menu still fits above the stats bar). First press shows a red "SURE?", and a second press within 3 s wipes best, runs, last and total rescued (`GameManager.reset_stats()`); the sound setting is kept. Waiting 3 s or moving focus away cancels it.
+
+### Session 9: 2026-11-30 (first outside playtest)
+**Tester:** a classmate | **Build:** the game as of `951f2dd`, before these fixes | **Device:** his phone (touch) and his computer
+
+This was the first time anyone besides me played the game, and the first time it was played on a touchscreen.
+
+TODO(ask): how did he get the build onto his phone (local web server, a shared link, itch draft)? Did he figure out the controls without my help? Any scores?
+
+**Quotes (his words, as I noted them):**
+- The game was "sensitive to touch".
+- "the acceleration was too quick" (in the beginning).
+- The dog sound didn't seem to work, while the meow was very noticeable.
+
+**Problems found:**
+- Short taps moved the hero too far. A 0.1 s tap from a hover rose 26 px, and the hero went from falling to full climb in about 0.25 s.
+- The dog bark was inaudible. I listened afterwards and couldn't hear it either.
+
+**Changes:** iteration rows 11 (thrust retune) and 12 (dog bark), and DEVLOG "2026-11-30: First outside playtest". Both are awaiting my hands-on confirmation.
