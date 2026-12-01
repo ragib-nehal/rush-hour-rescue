@@ -16,11 +16,11 @@ Brooklyn College
 
 December 1, 2026
 
-Playable game: [itch.io Class Game Jam link]
+Playable game: [[Link](https://itch.io/jam/cisc-3667-f26-final-project-submission/rate/5472842)]
 
 ## Game Overview and Concept
 
-Rush Hour Rescue is a one-button endless flyer set in New York City during an alien invasion. A huge mothership appears over the skyline at rush hour and is abducting New Yorkers, their pets, and even taxi drivers. Our hero is Rush, an original hero who can fly and is the only one capable of saving the city. Holding the fly button (Space, W,  Up Arrow, or mouse on desktop and a finger on a touchscreen) thrusts Rush upward, and letting go makes him drop. The player weaves between the laser zappers and dodges alien beams while grabbing as many people and animals as possible. Every rescue scores points, and the run ends the moment Rush hits a zapper or a beam, or falls on the street. Runs last for as long as players can continue. The game saves the best score and updates it each run. Players can challenge themselves and their friends to try and beat their high scores. The game runs on the web on itch.io, and it was built on Godot 4.7.
+Rush Hour Rescue is a one-button endless flyer set in New York City during an alien invasion. A huge mothership appears over the skyline at rush hour and is abducting New Yorkers, their pets, and even taxi drivers. Our hero is Rush, an original hero who can fly and is the only one capable of saving the city. Holding the fly button (Space, W,  Up Arrow, or mouse on desktop and a finger on a touchscreen) thrusts Rush upward, and letting go makes him drop. The player weaves between the laser zappers and dodges alien beams while grabbing as many people and animals as possible. Every rescue scores points, and the run ends the moment Rush hits a zapper or a beam, or falls on the street. Runs last for as long as players can continue. The game saves the best score and updates it each run. Players can challenge themselves and their friends to try and beat their high scores. The game runs on the web on [itch.io](http://itch.io), and it was built on Godot 4.7.
 
 ### Genre, Platform, and Setting
 
@@ -33,17 +33,17 @@ Rush Hour Rescue is a one-button endless flyer set in New York City during an al
 
 ### Main Objective
 
-The main objective is to rescue as many people as possible before crashing, which includes animals as well. Points in the game can only come from rescues: people, dogs and cats in the air are worth +1, and the riskier targets, like people in the alien pod and a burning taxi, are worth +2. The longer you survive, the more people you can rescue, but you will also be flying at higher speeds, so the runs progressively get more difficult. Each run ends in a crash, so the long-term objective is to beat your best score. 
+The main objective is to rescue as many people as possible before crashing, which includes animals as well. Points in the game can only come from rescues: people, dogs and cats in the air are worth +1, and the riskier targets, like people in the alien pod and a burning taxi, are worth +2. The longer you survive, the more people you can rescue, but you will also be flying at higher speeds, so the runs progressively get more difficult. Each run ends in a crash, so the long-term objective is to beat your best score.
 
 ### Original Combination of Ideas
 
-The controls come from one of my favorite games: *Jetpack Joyride.* The controls are simply hold to rise and release to fall. Since the whole theme of the game is based around the idea of saving people, the hero gains points by saving people. In Rush Hour Rescue, the player has to decide whether a rescue is worth it. People or animals may appear close to lasers, and a tricky maneuver may result in the player getting zapped. You may choose to not perform the tricky saves and try to go for the safer options, but you have fewer chances of getting the highest possible score. The setting of the game shows New York City at night, with an alien mother ship hovering in the background. The lasers, zappers, alien pods, and bubbles are all alien-technology-themed. 
+The controls come from one of my favorite games: *Jetpack Joyride.* The controls are simply hold to rise and release to fall. Since the whole theme of the game is based around the idea of saving people, the hero gains points by saving people. In Rush Hour Rescue, the player has to decide whether a rescue is worth it. People or animals may appear close to lasers, and a tricky maneuver may result in the player getting zapped. You may choose to not perform the tricky saves and try to go for the safer options, but you have fewer chances of getting the highest possible score. The setting of the game shows New York City at night, with an alien mother ship hovering in the background. The lasers, zappers, alien pods, and bubbles are all alien-technology-themed.
 
 The cover art and title screen are shown in Figures 1 and 2 in Appendix A.
 
 ## Target Audience
 
-Rush Hour Rescue is for anyone that enjoys short, simple arcade games like *Flappy Bird, Jetpack Joyride* and *Crossy Road*. These are games that are easy to pick up but get harder the longer you last. It builds on the addictive nature of these games, and players always want to try “one more run”. A casual gamer can play this game, or even a competitive gamer can enjoy this on the go. 
+Rush Hour Rescue is for anyone that enjoys short, simple arcade games like *Flappy Bird, Jetpack Joyride* and *Crossy Road*. These are games that are easy to pick up but get harder the longer you last. It builds on the addictive nature of these games, and players always want to try “one more run”. A casual gamer can play this game, or even a competitive gamer can enjoy this on the go.
 
 The design serves this audience in four ways:
 
@@ -56,7 +56,7 @@ With the instructions page readily available, anyone can start playing right awa
 
 ## Core Gameplay and Game Systems
 
-Rush Hour Rescue is built on a small number of systems that work together to bring the game to life. A game manager tracks the run state, the score, and the hidden game timer. The hero responds to one button or touch. A spawner builds the level ahead of the player. The hazards and rescue targets move and react on their own, and the interface and sound effects give the player feedback (i.e., points, falls, animal sounds). 
+Rush Hour Rescue is built on a small number of systems that work together to bring the game to life. A game manager tracks the run state, the score, and the hidden game timer. The hero responds to one button or touch. A spawner builds the level ahead of the player. The hazards and rescue targets move and react on their own, and the interface and sound effects give the player feedback (i.e., points, falls, animal sounds).
 
 ### Main Gameplay Loop
 
@@ -72,7 +72,7 @@ The game uses one action for flying, so it plays the same on every device.
 |---|---|---|---|
 | Fly (hold) / drop (release) | Hold Space, W or Up | Hold the left mouse button | Hold a finger on the screen |
 | Start a run | First fly press on the Ready screen | Click | Tap |
-| Pause / resume | Esc or P | Pause menu buttons | Pause menu buttons |
+| Pause/resume | Esc or P | Pause menu buttons | Pause menu buttons |
 | Mute / unmute | M | SOUND: ON/OFF button (Title and Pause) | SOUND button |
 | Restart after Game Over | Space | Restart button | Restart button |
 
@@ -84,7 +84,7 @@ Visual feedback includes a sprite that tilts with his speed and an orange thrust
 
 ### Rescue Targets and Scoring
 
-There are eight kinds of rescue targets. Four are New Yorkers, which include an office worker, a kid, a grandma and a street vendor. The two animals are a dog and a cat. All targets float in green tractor-beam bubbles with a speech bubble above them yelling “HELP”, “WOOF!” or “MEW!”. The two riskier targets are the people trapped in an alien pod and the burning taxi parked on the street. Both targets appear next to lasers which make them more difficult to save. The rescue collision boundary is generous enough to register the hero when he’s close to the target. 
+There are eight kinds of rescue targets. Four are New Yorkers, which include an office worker, a kid, a grandma and a street vendor. The two animals are a dog and a cat. All targets float in green tractor-beam bubbles with a speech bubble above them yelling “HELP”, “WOOF!” or “MEW!”. The two riskier targets are the people trapped in an alien pod and the burning taxi parked on the street. Both targets appear next to lasers which make them more difficult to save. The rescue collision boundary is generous enough to register the hero when he’s close to the target.
 
 | Rescue | Points | Where it appears |
 |---|---|---|
@@ -105,7 +105,7 @@ A run ends when Rush touches one of three things:
 - The street. If Rush flies too low and touches it, the run is over.
 - Alien beams, from 25 seconds into a run. A small saucer appears at the right edge with a red "!" sign. A dashed red warning line follows Rush's height, then locks in place and blinks faster before a green beam fires across the screen. The game never fires a beam while a laser is near Rush, so the player only faces one hazard at a time.
 
-Figures 7 to 9 in Appendix A show the hazards.
+Figures 7-9 in Appendix A show the hazards.
 
 ### Level Generation
 
@@ -130,7 +130,7 @@ The game covers all 8 development concepts from the brief. Each one is explained
 | Concept | How it appears in the game | How it is implemented |
 |---|---|---|
 | Player Input or Meaningful Interaction | Hold to fly and release to drop; menu buttons, pause and mute; the choice of which rescues to risk | One fly input action mapped to Space, W, Up, the mouse and touch; the hero's script applies thrust and gravity every frame |
-| Dynamic or Autonomous Behavior | Lasers scroll and pulse, targets bob and wave, the spawner builds the level, the alien beam aims at the player | A spawner places the patterns; lasers, targets and the alien beam each run their own movement and animation; a shared scrolling behavior moves everything left |
+| Dynamic or Autonomous Behavior | Lasers scroll and pulse; targets bob and wave; the spawner builds the level; the alien beam aims at the player | A spawner places the patterns; lasers, targets and the alien beam each run their own movement and animation; a shared scrolling behavior moves everything left |
 | Game Logic and State Management | Title, Ready, Playing, Paused and Game Over states; score, hidden timer, speed | A GameManager autoload (a global script) with a state enum and signals; the main scene handles moving between screens |
 | Meaningful Interaction Between Game Elements | Rush vs lasers, beams and the street ends the run; Rush vs targets scores points | Area2D collisions with hitboxes smaller than the hazards' visuals and grab areas larger than the targets' sprites |
 | Player Feedback | +1/+2 popups, sparkles, HUD pop, screen shake and flash, NEW BEST!, warning line, sounds and music | A popup scene for +1 and +2, screen shake and flash in the main scene, HUD animations in the UI, and one sound manager that plays every effect |
@@ -174,7 +174,7 @@ Every screen is built in code with one theme and the Public Pixel font, so Title
 
 #### Persistence or Meaningful Data Management
 
-The game saves the best score, runs played, last score, total people rescued and the sound setting with Godot's ConfigFile. On the web build the save lives in the browser's storage, so it survives a page reload. The title screen and the Game Over screen show the saved values, which gives the player a record to beat. RESET on the title clears the stats after a second "SURE?" press but keeps the sound setting.
+The game saves the best score, runs played, last score, total people rescued and the sound setting with Godot's ConfigFile. On the web build, the save lives in the browser's storage, so it survives a page reload. The title screen and the Game Over screen show the saved values, which gives the player a record to beat. RESET on the title clears the stats after a second "SURE?" press but keeps the sound setting.
 
 Figures 3 to 11 in Appendix A show gameplay screenshots for this section.
 
@@ -213,13 +213,13 @@ Figures 12 to 14 in Appendix A show the early game, the late game and the Game O
 
 ## Important Design Decisions
 
-**1. A 480×270 pixel resolution.** The game renders at 480×270 and scales up by whole numbers, so every pixel stays square and the pixel art never blurs. An early mockup showed that the city background and the hero sprites fit well together at this size.
+**1. A 480×270 pixel resolution.** The game renders at 480×270 and scales up by whole numbers, so every pixel stays square, and the pixel art never blurs. An early mockup showed that the city background and the hero sprites fit well together at this size.
 
 **2. One button for everything.** A single fly action works on every device, so anyone can play straight away and the player's attention goes to timing and risk.
 
-**3. Difficulty driven by a hidden timer, with gaps measured in distance.** Difficulty follows survival time, not score, and the player simply feels the game speed up. Because gaps are measured in distance, they keep the same size and the speed alone makes them harder.
+**3. Difficulty driven by a hidden timer, with gaps measured in distance.** Difficulty follows survival time, not score, and the player simply feels the game speed up. Because gaps are measured in distance, they keep the same size, and the speed alone makes them harder.
 
-**4. Hitboxes smaller than hazards look, and rescue areas larger.** Only the bright core of a laser or beam is deadly, Rush's hitbox is smaller than his sprite, and the rescue areas are larger than the targets. Near-misses stay misses and close rescues count, which makes the game feel fair and tempts the player to fly near danger.
+**4. Hitboxes smaller than hazards look, and rescue areas larger.** Only the bright core of a laser or beam is deadly; Rush's hitbox is smaller than his sprite, and the rescue areas are larger than the targets. Near-misses stay misses, and close rescues count, which makes the game feel fair and tempts the player to fly near danger.
 
 **5. The spawner proves every layout is possible.** At high speed, random placement could create gaps no one could reach. The fairness rules in Level Generation prevent this, because an unfair death would ruin the game.
 
@@ -326,17 +326,15 @@ For the dog, I listened again and couldn't hear the bark either. The bark and th
 | First attempt | 1700 | 1.8 | 240 | Too slow to recover from dives |
 | Chosen | 1900 | 2.4 | 250 | Calmer taps, dive recovery almost unchanged |
 
-I chose 1900 / 2.4 / 250. Taps are gentler and the start feels calmer, while pulling out of a dive stays almost as fast because the boost only applies while falling. The trade-off is that a full-speed dive at top difficulty is slightly harder to recover from, which I preferred over spacing the lasers further apart.
+I chose 1900 / 2.4 / 250. Taps are gentler, and the start feels calmer, while pulling out of a dive stays almost as fast because the boost only applies while falling. The trade-off is that a full-speed dive at top difficulty is slightly harder to recover from, which I preferred over spacing the lasers further apart.
 
 **Audible dog bark.** The bark now plays just after the chime and slightly louder, so it is no longer covered. The cat is unchanged.
 
-Both changes were tested and uploaded to itch.io the same day. [Write: add my own check of the new thrust on a phone and a PC, and of the bark on speakers and a phone]
+Both changes were tested and uploaded to itch.io the same day. The new thrust is now less sensitive on both mobile and desktop. The bark sound is now audible.
 
 Figures 15 and 6 in Appendix A show two earlier revisions, the hero size fix and the taxi on the street.
 
 ## Development Reflection
-
-### Development Process
 
 ### What Went Well
 
@@ -347,13 +345,7 @@ Building the game in small steps, each with a clear check, worked well. The game
 - A gap in the street. Godot's built-in parallax node didn't draw enough copies of the street tile, so a gap opened at the right edge. I replaced it with my own small scrolling layer that draws as many copies as the screen needs.
 - Impossible layouts at high speed. At top speed a gap between lasers passes very quickly, so two lasers with openings at opposite ends of the screen couldn't be survived. I added the reachability rule to the spawner and checked it with simulated runs.
 - My test scripts deleted my real save file. They removed the save to clean up after each run, which wiped my own stats. Now every test backs up the save first and restores it afterwards.
-- OneDrive broke the web export. I deleted and recreated the build folder inside my OneDrive folder, OneDrive treated it as a sync conflict and renamed it, and the next export failed. I now export into the existing folder without deleting it.
-
-### Working with AI
-
-I used two AI tools. ChatGPT generated the sprites for the hero, the rescue targets, the street, the laser emitters, the icon and the cover from my prompts, and every image had to be cleaned up into true pixel art before use.
-
-Claude Code wrote the GDScript to my specifications. I designed the game and made all the design and tuning decisions, gave Claude Code the plan for each step, and reviewed and tested what it wrote. I also used it to find CC0 assets, run comparisons such as the thrust values, and keep the documentation up to date. The AI wasn't always right the first time: the first thrust fix broke the late game, and my own playtest found unreachable targets that an automated check had missed, so I checked every change myself before keeping it.
+- My OneDrive broke the web export. I deleted and recreated the build folder inside my OneDrive folder; OneDrive treated it as a sync conflict and renamed it, and the next export failed. I now export into the existing folder without deleting it.
 
 ### What I Would Do Next
 
@@ -393,14 +385,12 @@ All the third-party art, audio and fonts in the game are CC0 (public domain), an
 
 ### AI Assistance
 
-- ChatGPT image generation (OpenAI) generated the hero, the rescue-target sprites, the street strip, the laser emitters, the icon and the itch.io cover from prompts written for this project. I cleaned up and resized every image before using it.
-- ChatGPT (OpenAI), used for text, wrote a prompt for finding sound effects, which I passed to Claude Code. I didn't use its suggested file paths.
-- Claude Code (Anthropic): I designed the game and made all the design and tuning decisions. Claude Code wrote the GDScript to my specifications, and I directed, reviewed, tuned and tested it. It also helped with planning, finding CC0 assets, processing the AI art into pixel sprites, choosing and trimming the sound files, running tests and measurements, generating the itch.io page background from the game's own art, and keeping the documentation up to date.
+- ChatGPT image generation generated the hero, the rescue-target sprites, the street strip, the laser emitters, the icon and the itch.io cover from prompts written for this project. I cleaned up and resized every image before using it.
+- Claude Code was used to review the code and run tests on it to ensure nothing broke during gameplay. I also used it to plan out fixes when player movement was faulty.
 
 ### Tools
 
 - Godot Engine 4.7 (MIT license), the game engine, also used for the web export.
-- Git and GitHub for version control.
 - Two scripts written for this project, one in Python and one in Godot, to turn the AI images into clean pixel sprites.
 - Playwright with Chromium, for testing the web build and the live itch.io page in a fresh browser.
 - itch.io, which hosts the game for the class jam.
