@@ -63,7 +63,7 @@ Rush Hour Rescue is built from a small number of systems that work together. A g
 
 ### Main Gameplay Loop
 
-The game starts on the title screen. Pressing Play moves to a Ready screen where Rush hovers in place and a blinking hint says "HOLD SPACE OR CLICK TO FLY." The run begins on the first fly press. During the run the city scrolls from right to left, and the player holds and releases the button to steer Rush up and down. Rescue targets and hazards scroll toward him. Touching a target scores points, shows a "+1" or "+2" popup and plays a chime. Touching a laser, a beam or the street ends the run: the screen shakes and flashes, Rush falls to the street, and the Game Over screen appears showing the number of people saved, the best score and "NEW BEST!" if the record was broken. From there the player can restart instantly or return to the main menu. Every run makes the game a little harder the longer it lasts, so the loop is: fly, dodge, rescue, crash, and try again to beat the best score.
+Once a run starts, the city scrolls from right to left and the player holds and releases the button to steer Rush up and down. Rescue targets and hazards scroll toward him. Touching a target scores points, shows a "+1" or "+2" popup and plays a chime. Touching a laser, a beam or the street ends the run, and the Game Over screen offers an instant restart. The game gets harder the longer a run lasts, so the loop is: fly, dodge, rescue, crash, and try again to beat the best score.
 
 The gameplay loop is shown in Figure 4 in Appendix A.
 
@@ -100,7 +100,7 @@ There are eight kinds of rescue targets. Four are New Yorkers (an office worker,
 | Person in an alien pod | +2 | Floating, always next to a laser |
 | Burning taxi | +2 | Parked on the street |
 
-The grab areas are deliberately generous (a 19–20 px radius for people and animals, 25 px for the pod, and a zone that reaches about 30 px above the taxi's roof), while the deadly core of a laser is only 4 px wide. This difference is on purpose: rescuing should feel easy, and only real contact with a laser should be punished. A target can only be rescued once, and nothing can be rescued after Rush dies.
+The grab areas are deliberately generous: a 19–20 px radius for people and animals, 25 px for the pod, and a zone that reaches about 30 px above the taxi's roof. A target can only be rescued once, and nothing can be rescued after Rush dies.
 
 The rescue kinds are shown in Figures 6 and 7 in Appendix A.
 
@@ -147,19 +147,19 @@ The table below shows how the game demonstrates each of the 8 development concep
 
 #### Player Input or Meaningful Interaction
 
-The whole game is played with one input action, `fly`, which is mapped to Space, W, the Up arrow, the left mouse button and touch (through Godot's mouse emulation). Holding it applies thrust and releasing it lets gravity take over, so the player controls Rush's height through timing alone. The input is meaningful because of the choices it creates: every few seconds the player decides whether to fly close to a laser for a rescue or stay safe. The menus also respond to the mouse, keyboard and touch, Esc or P pauses, and M mutes the sound. Two small rules stop accidental input. The Play click can't also count as the first fly press (a 0.15 s delay), and the Game Over screen ignores input for 0.5 s so a held Space doesn't skip it.
+The whole game is played with one input action, `fly`, mapped to Space, W, the Up arrow, the left mouse button and touch (see Controls). Holding it applies thrust and releasing it lets gravity take over, so the player controls Rush's height through timing alone. The input is meaningful because of the choices it creates: every few seconds the player decides whether to fly close to a laser for a rescue or stay safe.
 
 #### Dynamic or Autonomous Behavior
 
-Several parts of the game act on their own. The spawner builds the level procedurally while the player flies, choosing patterns, placing lasers and targets, and checking every layout is possible. Lasers scroll toward the player, their glow pulses, and they remove themselves once they leave the screen. Rescue targets bob gently and wave, each with a random starting point so they don't move in sync. The alien beam is the most autonomous element: the saucer slides in, its warning line follows the player's height, then locks and fires. It reacts to where the player is, but it locks before firing so the player always has time to get out of the way. The background scrolls in four parallax layers at different speeds, and the mothership's lights chase around its rim.
+Several parts of the game act on their own. The spawner builds the level procedurally while the player flies (see Level Generation). Lasers scroll and pulse, rescue targets bob and wave out of sync, and the four background layers scroll at different speeds. The alien beam is the most autonomous element: its warning line follows the player's height, then locks and fires (see Hazards).
 
 #### Game Logic and State Management
 
-A `GameManager` autoload tracks the run state as one of four values: Menu, Playing, Paused and Game Over. It also tracks the score, a hidden survival timer (which stops while paused) and the current scroll speed, and it sends signals when a run starts, ends or the score changes. The logic has guards: points can only be added while Playing, so nothing can be rescued after death, and a run can't end twice, which would count it twice in the stats. A separate script runs the screen flow: Title, Ready, Playing, Paused, Game Over, then Restart or Main Menu. Restart reloads the whole scene, which clears every hazard and target in one step.
+A `GameManager` autoload tracks the run state as one of four values: Menu, Playing, Paused and Game Over. It also tracks the score, a hidden survival timer (which stops while paused) and the scroll speed, and sends signals when a run starts, ends or the score changes. Guards keep the logic correct: points can only be added while Playing, so nothing can be rescued after death, and a run can't end twice and be counted twice in the stats. Restart reloads the whole scene, which clears every hazard and target in one step.
 
 #### Meaningful Interaction Between Game Elements
 
-Rush interacts with four kinds of objects, and each interaction changes the game. Touching a laser's core or emitters, an alien beam or the street ends the run. Touching a rescue target adds points, removes the target and triggers feedback. The hitboxes were designed for fairness: Rush's hitbox is smaller than his sprite and stays level when the sprite tilts, the deadly part of a laser (4 px) is narrower than its glow (9 px), and the deadly part of the alien beam (8 px) is narrower than what is drawn (12 px). The rescue areas work the other way and are larger than the targets, so near-misses on lasers survive and near-misses on rescues still count. The spawner also interacts with the other elements: it won't fire a beam while a laser is near Rush, and it won't place a target that Rush couldn't reach alive.
+Rush interacts with four kinds of objects, and each interaction changes the game. Touching a laser's core or emitters, an alien beam or the street ends the run. Touching a rescue target adds points, removes the target and triggers feedback. The hitboxes are sized for fairness: the deadly part of each hazard is smaller than it looks, and rescue areas are larger than the targets (see Design Decision 4).
 
 #### Player Feedback
 
@@ -173,11 +173,11 @@ The game shows the result of each action with visuals and sound:
 
 #### Progression or Difficulty
 
-A hidden timer drives the difficulty from 0 to 1 over 180 seconds. The scroll speed rises along an eased curve from 220 px/s to 650 px/s, so the first minute stays gentle and the second minute gets intense. The same timer shortens the gaps between patterns, makes lasers longer, makes risky rescues more common and places them closer to the beams. At 25 seconds new content appears: the alien beam. The beams come more often and give less warning as the run goes on. The timer is hidden, so the player feels the game speed up without watching a clock, and the score comes only from rescues, so surviving and scoring are separate goals.
+A hidden timer drives the difficulty from 0 to 1 over 180 seconds. It raises the scroll speed from 220 to 650 px/s, shortens the gaps, lengthens the lasers, makes risky rescues more common and unlocks the alien beam at 25 seconds (see the Progression table). Because the score comes only from rescues, surviving and scoring are separate goals.
 
 #### User Interface and Navigation
 
-Every screen is built in code with one theme and the Public Pixel font, so they all look the same. The Title screen has Play, How to Play, SOUND and RESET buttons, Quit (hidden on the web version, where it would do nothing), and a stats bar showing BEST, RUNS and LAST. The How to Play screen explains the controls and scoring in eight short lines. The Ready screen shows a blinking start hint, the HUD shows SAVED and BEST during a run, the Pause screen has Resume, Restart, Main Menu and SOUND, and the Game Over screen shows the score, NEW BEST!, the best score and Restart and Main Menu buttons. All menus work with the mouse, keyboard and touch.
+Every screen is built in code with one theme and the Public Pixel font, so they all look the same: Title, How to Play, Ready, the in-run HUD, Pause and Game Over (see Screens). All menus work with the mouse, keyboard and touch, and the player can always get back to the title from Pause or Game Over.
 
 #### Persistence or Meaningful Data Management
 
@@ -202,7 +202,7 @@ Gameplay screenshots for this section are shown in Figures 3 to 13 in Appendix A
 
 The main challenge is the choice between risk and safety. Most patterns put a rescue target next to a laser, so the player keeps deciding whether to fly in close for the points or play safe and survive longer. The +2 targets are placed where they are hardest to reach: the pod is always beside a laser, and the taxi is on the street, where the player has to fly low without touching the road. The rising speed adds pressure, because the same decision has to be made faster. The alien beams add a second kind of tension: when the warning line appears, the player has to move away from a line that follows them.
 
-I wanted every death to feel like the player's own fault, so the challenge has strict fairness rules. Every laser leaves a passage, every gap between lasers is reachable, every risky target can be grabbed and survived, beams never fire while a laser is close to Rush, and the deadly parts of hazards are smaller than they look.
+I wanted every death to feel like the player's own fault, so the spawner follows strict fairness rules (see Level Generation and Design Decision 5).
 
 ### Progression
 
@@ -220,7 +220,7 @@ The speed values at 30, 60 and 120 seconds were measured in a two-minute test ru
 
 ### Beginning and End
 
-A session starts on the title screen, which shows the best score, the number of runs and the last score. Pressing Play leads to the Ready screen, where Rush hovers and the start hint blinks. The run starts on the first fly press, and the first pattern appears about 3 seconds later, so the player has a moment to get used to the controls. There is no way to win: the run always ends with a crash. The Game Over screen appears 0.8 seconds after the crash, so the player sees what happened, and shows the score, the best score and NEW BEST! if it was broken. Pressing Space or Restart starts a new run straight from the Ready screen, and Main Menu returns to the title. The stats are saved, so progress carries over to the next session.
+A session starts on the title screen, which shows the best score, runs played and last score. Pressing Play leads to the Ready screen, where Rush hovers until the first fly press starts the run, and the first pattern appears about 3 seconds later so the player has a moment to settle in. There is no way to win: every run ends with a crash. The Game Over screen appears 0.8 seconds later so the player sees what happened. From there Space or Restart starts a new run from the Ready screen, and Main Menu returns to the title. The stats are saved, so progress carries over to the next session.
 
 Early-game, late-game, and Game Over screenshots are shown in Figures 14 to 16 in Appendix A.
 
@@ -234,9 +234,9 @@ Early-game, late-game, and Game Over screenshots are shown in Figures 14 to 16 i
 
 **3. Difficulty driven by a hidden timer, with gaps measured in distance.** The speed and the difficulty ramp follow survival time, not score, and the timer is hidden so the game simply feels faster. The spawner measures gaps in pixels, not seconds. With a fixed time interval the gaps would get wider in pixels as the game sped up; with distance, the gaps stay the same size and the speed is what makes them harder.
 
-**4. Hitboxes smaller than hazards look, and rescue areas larger.** Rush's hitbox is smaller than his sprite, a laser's deadly core is 4 px inside a 9 px glow, and the alien beam's deadly band is 8 px inside a 12 px beam. Rescue areas are the opposite, 19 to 25 px around targets. If a near-miss looks like a miss, it is a miss, and if a rescue looks like it touched, it counts. This makes the game feel fair and makes the player want to fly close to danger.
+**4. Hitboxes smaller than hazards look, and rescue areas larger.** Rush's hitbox is smaller than his sprite and stays level when he tilts. Only a laser's 4 px core is deadly inside its 9 px glow, and only the middle 8 px of the 12 px alien beam. Rescue areas work the other way and are larger than the targets. If a near-miss looks like a miss, it is a miss, and if a rescue looks like it touched, it counts. This makes the game feel fair and makes the player want to fly close to danger.
 
-**5. The spawner proves every layout is possible.** Random placement can create impossible layouts at high speed. At top speed a short gap scrolls past in about 0.3 seconds, so a laser open only at the top followed by one open only at the bottom would be impossible. The spawner rejects any laser whose gap can't be reached from the previous one, and checks that each risky rescue can be grabbed and survived. I decided this before any test failed, because unfair deaths would ruin the game.
+**5. The spawner proves every layout is possible.** At top speed a short gap scrolls past in about 0.3 seconds, so random placement could produce a laser open only at the top followed by one open only at the bottom. The rules in Level Generation stop this. I built them before any test failed, because unfair deaths would ruin the game.
 
 **6. The alien beam tracks, then locks.** The beam's warning line follows the player's height for the first part of the warning and then locks in place before firing. Tracking makes the beam feel aimed at the player, and locking gives them time to escape. The game also never fires a beam while a laser is near Rush, so the player only deals with one hazard at a time.
 
@@ -282,7 +282,7 @@ Related screenshots are shown in Figures 17 and 18 in Appendix A.
 
 ### How Feedback and Progression Communicate Performance
 
-During a run, each rescue shows its value on the spot (+1 in green, a bigger +2 in yellow) with sparkles and a chime, and the SAVED counter in the corner pops, so the player always knows their score without looking away from Rush. The BEST value next to it shows how close they are to their record. Progression is communicated through the speed itself: the street and the four background layers scroll faster, and the beams arrive more often. A crash is unmistakable: the screen shakes and flashes, the music stops and Rush falls. At the end of the run the Game Over screen compares the score with the best, and NEW BEST! with a fanfare rewards a new record. Over several sessions, the title screen's BEST, RUNS and LAST values show how the player is improving.
+During a run, the value of each rescue appears on the spot and the SAVED counter pops, so the player knows their score without looking away from Rush, and BEST beside it shows how close they are to their record. Progression shows through the speed itself, as the city scrolls faster and beams arrive more often. At the end, the Game Over screen compares the score with the best and celebrates a new record. Across sessions, the title screen's BEST, RUNS and LAST values show how the player is improving.
 
 Screenshots of the screens are shown in Figures 19 and 20 in Appendix A.
 
@@ -307,7 +307,7 @@ The audio is 8-bit chiptune to match the pixel art. The music is two tracks by J
 
 ### Level Design
 
-The level is made from three patterns (described in Level Generation): a laser with a risky rescue, a safe arc of 2 to 4 targets, and a taxi on the street. Mixing them gives the run a rhythm of tense moments and easy rewards. Early in a run, half of the patterns are risky, the gaps are wide, the lasers are short and there are no beams, so the screen feels open. As the run goes on, the gaps shrink from 280–380 px to 170–250 px, the lasers grow from 60–95 px to 90–135 px, risky patterns rise to 78% of the total, rescue targets sit closer to the lasers, and the alien beams come every few seconds. By the third minute the screen is crowded and fast. The spawner's fairness rules keep every layout possible, so the level gets harder without becoming unfair.
+The level is made from the three patterns in Level Generation: a laser with a risky rescue, a safe arc of 2 to 4 targets, and a taxi on the street. Mixing them gives each run a rhythm of tense moments and easy rewards. Early on the screen feels open, with wide gaps, short lasers and no beams. By the third minute it is crowded and fast, with long lasers, targets tucked close to them and a beam every few seconds (the full values are in the Progression table). The fairness rules keep every layout possible, so the level gets harder without becoming unfair.
 
 Art and level screenshots are shown in Figures 21 and 22 in Appendix A.
 
@@ -385,8 +385,6 @@ Building the game in small steps, each with a clear check, worked well. Every st
 
 - **A gap in the street.** Godot's built-in parallax node didn't draw enough copies of my street tile, so a gap of up to 110 px opened at the right edge. I found it by sampling the road pixels over 40 frames, replaced the node with my own small scrolling layer that draws as many copies as the screen needs, and the same test then showed 0 gaps.
 - **Impossible layouts at high speed.** At top speed a gap between lasers passes in about 0.3 seconds, so two lasers with openings at opposite ends of the screen would be impossible. I caught this while designing the spawner and added the reachability rule. A separate checker that simulated six full two-minute runs with the hero's real physics found 0 failures.
-- **Distance from a laser isn't the same as reachability.** My first checker only measured how far rescue targets were from the beams, and it passed, but in my playtest some targets still couldn't be grabbed alive. I changed the spawner to track every height the hero could reach through the pattern and only keep targets on a surviving path.
-- **The softer controls broke the late game.** Lowering the thrust for touch players made many fast gaps unreachable after a dive. I measured four candidates and chose the one that softened taps while keeping dive recovery fast.
 - **My test scripts deleted my real save file.** The scripts removed the save file to clean up after each run, which also wiped my own 12-run save. I changed the process so every test backs the save up first and restores it afterwards.
 - **OneDrive broke the web export.** I deleted and recreated the build folder inside my OneDrive folder, OneDrive treated it as a sync conflict and renamed it, and the next export failed. I now export into the existing folder without deleting it.
 
@@ -574,17 +572,7 @@ Grab areas: 19–20 px radius for people and animals, 25 px for the pod, and a 6
 
 ### Difficulty Ramp
 
-All values change smoothly from the start value to the end value over the first 180 seconds of a run.
-
-| Time into run | Scroll speed | Gaps | Zapper length | Risky-pattern chance | Beams |
-|---|---|---|---|---|---|
-| 0 s | 220 px/s | 280–380 px | 60–95 px | 50% | None until 25 s |
-| 30 s | 261 px/s | Shrinking | Growing | Rising | Every 9–13 s, 1.4 s warning, 0.5 s fire |
-| 60 s | 323 px/s | Shrinking | Growing | Rising | More frequent |
-| 120 s | 473 px/s | Shrinking | Growing | Rising | More frequent, shorter warning |
-| 180 s and after | 650 px/s | 170–250 px | 90–135 px | 78% | Every 4.5–7 s, 0.9 s warning, 0.65 s fire |
-
-Risky targets also move closer to the lasers, from 70–130 px at the start to 55–95 px at 180 seconds.
+The full difficulty ramp is in the Progression table under Rules, Challenge, and Progression. Risky targets also move closer to the lasers as the run goes on, from 70–130 px away at the start to 55–95 px at 180 seconds.
 
 ---
 
