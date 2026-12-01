@@ -106,84 +106,84 @@ The rescue kinds are shown in Figures 6 and 7 in Appendix A.
 
 ### Hazards
 
-Three things end a run:
+A run ends when Rush touches one of three things:
 
-- **Laser zappers.** A pink laser beam stretched between two emitters, set horizontal, vertical or at 45°. The beam glows up to 9 px wide, but only its 4 px core and the two emitters are deadly, so brushing the glow is a close call, not a death.
-- **The street.** Flying too low and touching the street ends the run.
-- **Alien beams.** From 25 seconds into a run, a small saucer slides in at the right edge with a red "!" sign. A dashed red warning line follows Rush's height for the first part of the warning, then locks in place and blinks faster. Then a green beam fires across the whole screen. Only the middle 8 px of the 12 px beam is deadly. The warning gives the player time to move out of the line, and the game never fires a beam while a laser is near Rush, so there is only one hazard to deal with at a time.
+- Laser zappers. A pink beam stretches between two emitters, set horizontal, vertical or at 45°. The glow is up to 9 px wide, but only the 4 px core and the two emitters kill, so brushing the glow is only a close call.
+- The street. If Rush flies too low and touches it, the run is over.
+- Alien beams, from 25 seconds into a run. A small saucer slides in at the right edge with a red "!" sign. A dashed red warning line follows Rush's height for the first part of the warning, then locks in place and blinks faster before a green beam fires across the whole screen. Only the middle 8 px of the 12 px beam is deadly. The warning gives the player time to get out of the line, and the game never fires a beam while a laser is near Rush, so the player only faces one hazard at a time.
 
-The hazards are shown in Figures 8 to 10 in Appendix A.
+Figures 8 to 10 in Appendix A show the hazards.
 
 ### Level Generation
 
-The level is generated as the player flies, by a spawner that places "patterns" of objects ahead of Rush. It measures the space between patterns by distance travelled, not by time, so a gap is the same number of pixels at any speed. This keeps the gaps fair, and the rising speed is what makes them harder. The first pattern appears about 3 seconds into a run. There are three patterns:
+A spawner builds the level while the player flies, placing "patterns" of objects ahead of Rush. It spaces the patterns by distance travelled, so a gap is the same number of pixels at any speed and only the rising speed makes it harder. The first pattern appears about 3 seconds into a run. There are three patterns:
 
-- **Pattern A (risky rescue):** one laser zapper with a rescue target placed near it. This pattern carries the game's main decision.
-- **Pattern B (safe group):** an arc of 2 to 4 people or animals with no hazard, for an easy reward.
-- **Pattern C (taxi):** a burning taxi parked on the street (12% of patterns).
+- Pattern A, the risky rescue: one laser zapper with a rescue target near it. The game's main decision comes from this pattern.
+- Pattern B, the safe group: an arc of 2 to 4 people or animals with no hazard, as an easy reward.
+- Pattern C, the taxi: a burning taxi parked on the street, used for 12% of patterns.
 
-The spawner also follows rules that keep every layout possible:
+Three more rules make sure every layout can be survived:
 
 - Every zapper leaves a gap of at least 56 px for Rush to fly through.
-- Each zapper's gap must be reachable from the previous zapper's gap in the time it takes to scroll past. The spawner assumes Rush can move 170 px/s up or down, which is less than his real speed, so it never asks for a move he can only just make.
+- Each zapper's gap has to be reachable from the previous gap in the time it takes to scroll past. The spawner assumes Rush moves up or down at 170 px/s, slower than he really can, so it never asks for a move he can only just make.
 - Each risky rescue target is checked for a real path. The spawner sweeps across the pattern, tracks every height Rush could be at, removes the heights the laser blocks, and keeps the target only if Rush can grab it and still get past the laser. If no spot works after 20 tries, the zapper spawns alone.
 
-The spawner layout is shown in Figure 11 in Appendix A.
+Figure 11 in Appendix A shows a layout from the spawner.
 
 ### The 8 Development Concepts
 
-The table below shows how the game demonstrates each of the 8 development concepts in the brief. A short explanation of each one follows.
+The game covers all 8 development concepts from the brief. Each one is explained in more detail after the table.
 
 | Concept | How it appears in the game | How it is implemented |
 |---|---|---|
-| Player Input or Meaningful Interaction | Hold to fly and release to drop; menu buttons, pause and mute; the choice of which rescues to risk | One `fly` input action mapped to Space, W, Up, the mouse and touch (`project.godot`); thrust and gravity in `scripts/player.gd` |
-| Dynamic or Autonomous Behavior | Lasers scroll and pulse, targets bob and wave, the spawner builds the level, the alien beam aims at the player | `scripts/spawner.gd`, `scripts/zapper.gd`, `scripts/civilian.gd`, `scripts/alien_beam.gd`, `scripts/scrolling_object.gd` |
-| Game Logic and State Management | Title, Ready, Playing, Paused and Game Over states; score, hidden timer, speed | `GameManager` autoload (`scripts/game_manager.gd`) with a state enum and signals; screen flow in `scripts/main.gd` |
+| Player Input or Meaningful Interaction | Hold to fly and release to drop; menu buttons, pause and mute; the choice of which rescues to risk | One `fly` input action mapped to Space, W, Up, the mouse and touch; the hero's script applies thrust and gravity every frame |
+| Dynamic or Autonomous Behavior | Lasers scroll and pulse, targets bob and wave, the spawner builds the level, the alien beam aims at the player | A spawner places the patterns; lasers, targets and the alien beam each run their own movement and animation; a shared scrolling behavior moves everything left |
+| Game Logic and State Management | Title, Ready, Playing, Paused and Game Over states; score, hidden timer, speed | A `GameManager` autoload (a global script) with a state enum and signals; the main scene handles moving between screens |
 | Meaningful Interaction Between Game Elements | Rush vs lasers, beams and the street ends the run; Rush vs targets scores points | `Area2D` collisions with hitboxes smaller than the hazards' visuals and grab areas larger than the targets' sprites |
-| Player Feedback | +1/+2 popups, sparkles, HUD pop, screen shake and flash, NEW BEST!, warning line, sounds and music | `scripts/rescue_popup.gd`, `scripts/main.gd`, `scripts/game_ui.gd`, `scripts/sound.gd` |
-| Progression or Difficulty | Speed rises from 220 to 650 px/s, gaps shrink, lasers get longer, rescues get riskier, alien beams unlock at 25 s | `scroll_speed()` and `difficulty()` in `scripts/game_manager.gd`; the ramp in `scripts/spawner.gd` |
-| User Interface and Navigation | Title, How to Play, Ready hint, HUD, Pause and Game Over screens | `scripts/game_ui.gd`, built in code with one theme and the Public Pixel font |
-| Persistence or Meaningful Data Management | Best score, runs played, last score, total rescued and the sound setting are kept between sessions | `ConfigFile` at `user://save.cfg` (browser storage on the web build), loaded at startup and saved at the end of each run |
+| Player Feedback | +1/+2 popups, sparkles, HUD pop, screen shake and flash, NEW BEST!, warning line, sounds and music | A popup scene for +1 and +2, screen shake and flash in the main scene, HUD animations in the UI, and one sound manager that plays every effect |
+| Progression or Difficulty | Speed rises from 220 to 650 px/s, gaps shrink, lasers get longer, rescues get riskier, alien beams unlock at 25 s | The `GameManager` turns the hidden timer into the scroll speed and a 0-to-1 difficulty value, which the spawner reads |
+| User Interface and Navigation | Title, How to Play, Ready hint, HUD, Pause and Game Over screens | One UI script builds every screen in code with one theme and the Public Pixel font |
+| Persistence or Meaningful Data Management | Best score, runs played, last score, total rescued and the sound setting are kept between sessions | Godot's `ConfigFile`, saved in the user data folder (browser storage on the web build), loaded at startup and saved at the end of each run |
 
 #### Player Input or Meaningful Interaction
 
-The whole game is played with one input action, `fly`, mapped to Space, W, the Up arrow, the left mouse button and touch (see Controls). Holding it applies thrust and releasing it lets gravity take over, so the player controls Rush's height through timing alone. The input is meaningful because of the choices it creates: every few seconds the player decides whether to fly close to a laser for a rescue or stay safe.
+The whole game uses one input action, `fly`, mapped to Space, W, the Up arrow, the left mouse button and touch (see Controls). Holding it applies thrust and letting go hands Rush back to gravity, so the player controls his height through timing alone. The input matters because of the choice behind it: every few seconds the player decides whether to fly close to a laser for a rescue or stay safe.
 
 #### Dynamic or Autonomous Behavior
 
-Several parts of the game act on their own. The spawner builds the level procedurally while the player flies (see Level Generation). Lasers scroll and pulse, rescue targets bob and wave out of sync, and the four background layers scroll at different speeds. The alien beam is the most autonomous element: its warning line follows the player's height, then locks and fires (see Hazards).
+Several parts of the game act on their own. The spawner builds the level procedurally while the player flies (see Level Generation). Lasers scroll and pulse, rescue targets bob and wave out of sync with each other, and the four background layers scroll at different speeds. The alien beam does the most on its own: its warning line follows the player's height, then locks and fires (see Hazards).
 
 #### Game Logic and State Management
 
-A `GameManager` autoload tracks the run state as one of four values: Menu, Playing, Paused and Game Over. It also tracks the score, a hidden survival timer (which stops while paused) and the scroll speed, and sends signals when a run starts, ends or the score changes. Guards keep the logic correct: points can only be added while Playing, so nothing can be rescued after death, and a run can't end twice and be counted twice in the stats. Restart reloads the whole scene, which clears every hazard and target in one step.
+A `GameManager` autoload keeps the run in one of four states: Menu, Playing, Paused or Game Over. It also tracks the score, a hidden survival timer that stops while the game is paused, and the scroll speed, and it sends signals when a run starts or ends and when the score changes. Guards keep the logic correct. Points can only be added while Playing, so nothing can be rescued after death, and a run can't end twice and be counted twice in the stats. Restart reloads the whole scene, which clears every hazard and target at once.
 
 #### Meaningful Interaction Between Game Elements
 
-Rush interacts with four kinds of objects, and each interaction changes the game. Touching a laser's core or emitters, an alien beam or the street ends the run. Touching a rescue target adds points, removes the target and triggers feedback. The hitboxes are sized for fairness: the deadly part of each hazard is smaller than it looks, and rescue areas are larger than the targets (see Design Decision 4).
+Rush interacts with four kinds of objects, and each contact changes the game. Touching a laser's core or emitters, an alien beam or the street ends the run. Touching a rescue target adds points, removes the target and triggers feedback. The hitboxes are sized for fairness: the deadly part of each hazard is smaller than it looks, and the rescue areas are larger than the targets (see Design Decision 4).
 
 #### Player Feedback
 
-The game shows the result of each action with visuals and sound:
+Every action gets a visual and a sound:
 
-- **Rescues:** a floating "+1" (green) or a bigger "+2" (yellow), a burst of sparkles, the HUD's SAVED counter pops and turns green, and a chime plays. The +2 rescues play a double chime, and pets add a bark or a meow.
-- **Crashes:** the screen shakes and flashes white, Rush shows a hurt frame and falls to the street, and a hit sound plays and the music stops.
-- **Movement:** Rush tilts with his speed, an orange trail and a thrust sound play while he is flying.
-- **Warnings:** the alien saucer's red "!" sign, the dashed warning line and a charging sound before the beam fires.
-- **End of a run:** the Game Over screen shows the score, and a blinking NEW BEST! with a fanfare when the record is broken.
+- A rescue shows a floating "+1" in green or a bigger "+2" in yellow, a burst of sparkles, and the HUD's SAVED counter popping and turning green, with a chime. The +2 rescues play a double chime, and pets add a bark or a meow.
+- A crash shakes the screen and flashes it white. Rush shows a hurt frame and falls to the street, a hit sound plays and the music stops.
+- While Rush flies, he tilts with his speed, leaves an orange trail and plays a thrust sound.
+- Before an alien beam fires, the saucer shows its red "!" sign and the dashed warning line, and a charging sound plays.
+- At the end of a run, the Game Over screen shows the score, with a blinking NEW BEST! and a fanfare when the record is broken.
 
 #### Progression or Difficulty
 
-A hidden timer drives the difficulty from 0 to 1 over 180 seconds. It raises the scroll speed from 220 to 650 px/s, shortens the gaps, lengthens the lasers, makes risky rescues more common and unlocks the alien beam at 25 seconds (see the Progression table). Because the score comes only from rescues, surviving and scoring are separate goals.
+A hidden timer moves the difficulty from 0 to 1 over 180 seconds. As it rises, the scroll speed goes from 220 to 650 px/s, the gaps shrink, the lasers get longer and risky rescues become more common, and at 25 seconds the alien beam unlocks (see the Progression table). The score comes only from rescues, so surviving and scoring are separate goals.
 
 #### User Interface and Navigation
 
-Every screen is built in code with one theme and the Public Pixel font, so they all look the same: Title, How to Play, Ready, the in-run HUD, Pause and Game Over (see Screens). All menus work with the mouse, keyboard and touch, and the player can always get back to the title from Pause or Game Over.
+Every screen is built in code with one theme and the Public Pixel font, so Title, How to Play, Ready, the in-run HUD, Pause and Game Over all match (see Screens). All the menus work with the mouse, the keyboard and touch, and the player can always get back to the title from Pause or Game Over.
 
 #### Persistence or Meaningful Data Management
 
-The game saves the best score, the number of runs played, the last run's score, the total number of people rescued and the sound setting in a `ConfigFile` at `user://save.cfg`. On the web build this file is kept in the browser's storage, so it survives a page reload. The file is loaded when the game starts and saved at the end of each run. The saved values are shown on the title screen's stats bar and the Game Over screen, which gives the player a record to beat. The RESET button on the title clears the stats after a second "SURE?" press, and keeps the sound setting.
+The game saves the best score, the number of runs played, the last run's score, the total number of people rescued and the sound setting in a save file, using Godot's `ConfigFile`. On the web build the file lives in the browser's storage, so it survives a page reload. It is loaded when the game starts and saved at the end of each run. The title screen's stats bar and the Game Over screen show the saved values, which gives the player a record to beat. The RESET button on the title clears the stats after a second "SURE?" press but keeps the sound setting.
 
-Gameplay screenshots for this section are shown in Figures 3 to 13 in Appendix A.
+Figures 3 to 13 in Appendix A show gameplay screenshots for this section.
 
 ---
 
@@ -191,22 +191,22 @@ Gameplay screenshots for this section are shown in Figures 3 to 13 in Appendix A
 
 ### Rules
 
-- Hold fly to rise and release to fall. Rush can touch the top of the screen but can't fly above it.
-- Touching a person, a dog or a cat scores +1. Touching a person in an alien pod or a burning taxi scores +2.
-- Points come only from rescues. Survival time doesn't score anything by itself.
+- Hold fly to rise and let go to fall. Rush can touch the top of the screen but can't fly above it.
+- A person, a dog or a cat is worth +1. A person in an alien pod or a burning taxi is worth +2.
+- Points come only from rescues. Surviving longer scores nothing by itself.
 - The run ends when Rush touches a laser (its core or either emitter), an alien beam or the street.
-- Nothing can be rescued after Rush dies, and each target counts only once.
-- When the run ends, the score is compared with the saved best score, and the stats are saved.
+- Each target counts once, and nothing can be rescued after Rush dies.
+- When the run ends, the score is compared with the saved best score and the stats are saved.
 
 ### Challenge
 
-The main challenge is the choice between risk and safety. Most patterns put a rescue target next to a laser, so the player keeps deciding whether to fly in close for the points or play safe and survive longer. The +2 targets are placed where they are hardest to reach: the pod is always beside a laser, and the taxi is on the street, where the player has to fly low without touching the road. The rising speed adds pressure, because the same decision has to be made faster. The alien beams add a second kind of tension: when the warning line appears, the player has to move away from a line that follows them.
+The main challenge is choosing between risk and safety. Most patterns put a rescue target next to a laser, so the player keeps deciding whether to fly in close for the points or hang back and survive longer. The +2 targets sit where they are hardest to reach: the pod is always beside a laser, and the taxi is on the street, where the player has to fly low without touching the road. The rising speed adds pressure because the same decision has to be made faster. The alien beams bring a different kind of tension, since the player has to get away from a warning line that is following them.
 
 I wanted every death to feel like the player's own fault, so the spawner follows strict fairness rules (see Level Generation and Design Decision 5).
 
 ### Progression
 
-The difficulty rises over the first three minutes of a run, then stays at its maximum. A hidden timer (0 to 1 over 180 seconds) controls everything in the table below. The speed follows an eased curve (`lerp(220, 650, d^1.3)`), so it rises slowly at first.
+The difficulty rises over the first three minutes of a run and then stays at its maximum. A hidden timer, going from 0 to 1 over 180 seconds, controls everything in the table below. The speed follows an eased curve (`lerp(220, 650, d^1.3)`), so it climbs slowly at first.
 
 | Time into run | Scroll speed | Gaps | Hazards |
 |---|---|---|---|
@@ -216,37 +216,37 @@ The difficulty rises over the first three minutes of a run, then stays at its ma
 | 120 s | 473 px/s | Shrinking | Beams more frequent, shorter warnings |
 | 180 s and after | 650 px/s | 170–250 px | Long lasers (90–135 px), 78% of patterns are risky rescues, a beam every 4.5–7 s with a 0.9 s warning |
 
-The speed values at 30, 60 and 120 seconds were measured in a two-minute test run. In a seeded 150-second test, the number of lasers per 30-second period rose from 7 to 9, 11, 12 and then 21.
+The speeds at 30, 60 and 120 seconds were measured in a two-minute test run. In a seeded 150-second test, the number of lasers in each 30-second period went 7, 9, 11, 12 and then 21.
 
 ### Beginning and End
 
-A session starts on the title screen, which shows the best score, runs played and last score. Pressing Play leads to the Ready screen, where Rush hovers until the first fly press starts the run, and the first pattern appears about 3 seconds later so the player has a moment to settle in. There is no way to win: every run ends with a crash. The Game Over screen appears 0.8 seconds later so the player sees what happened. From there Space or Restart starts a new run from the Ready screen, and Main Menu returns to the title. The stats are saved, so progress carries over to the next session.
+A session starts on the title screen, which shows the best score, runs played and last score. Play leads to the Ready screen, where Rush hovers until the first fly press starts the run. The first pattern arrives about 3 seconds later, which gives the player a moment to settle in. There is no way to win, and every run ends in a crash. The Game Over screen waits 0.8 seconds so the player sees what happened. From there, Space or Restart starts a new run from the Ready screen, and Main Menu goes back to the title. The stats are saved, so progress carries over to the next session.
 
-Early-game, late-game, and Game Over screenshots are shown in Figures 14 to 16 in Appendix A.
+Figures 14 to 16 in Appendix A show the early game, the late game and the Game Over screen.
 
 ---
 
 ## Important Design Decisions
 
-**1. A 480×270 pixel resolution.** I chose a low internal resolution of 480×270 and scaled the whole frame up by whole numbers (3× in the desktop window, 2× on itch.io at 960×540). An art mockup showed that the city background pack and the hero sprites mix cleanly at this size. Scaling the whole frame keeps every pixel square and stops the pixel art from blurring.
+**1. A 480×270 pixel resolution.** The game renders at a low internal resolution of 480×270 and scales the whole frame up by whole numbers: 3× in the desktop window and 2× on itch.io at 960×540. An art mockup showed that the city background pack and the hero sprites mix cleanly at this size, and whole-number scaling keeps every pixel square so the pixel art never blurs.
 
-**2. One button for everything.** The game uses a single fly action on every device. This makes it instantly playable for the audience I wanted, works the same on a phone and a computer, and keeps the focus on timing and risk instead of on learning controls.
+**2. One button for everything.** A single fly action works on every device. The audience I wanted can play it straight away, it works the same on a phone and a computer, and the player's attention goes to timing and risk instead of to learning controls.
 
-**3. Difficulty driven by a hidden timer, with gaps measured in distance.** The speed and the difficulty ramp follow survival time, not score, and the timer is hidden so the game simply feels faster. The spawner measures gaps in pixels, not seconds. With a fixed time interval the gaps would get wider in pixels as the game sped up; with distance, the gaps stay the same size and the speed is what makes them harder.
+**3. Difficulty driven by a hidden timer, with gaps measured in distance.** The speed and the difficulty ramp follow survival time, not score. The timer is hidden, so the player just feels the game getting faster. The spawner measures gaps in pixels. With a fixed time interval, the gaps would widen in pixels as the game sped up. Measured in distance, they stay the same size and the speed alone makes them harder.
 
-**4. Hitboxes smaller than hazards look, and rescue areas larger.** Rush's hitbox is smaller than his sprite and stays level when he tilts. Only a laser's 4 px core is deadly inside its 9 px glow, and only the middle 8 px of the 12 px alien beam. Rescue areas work the other way and are larger than the targets. If a near-miss looks like a miss, it is a miss, and if a rescue looks like it touched, it counts. This makes the game feel fair and makes the player want to fly close to danger.
+**4. Hitboxes smaller than hazards look, and rescue areas larger.** Rush's hitbox is smaller than his sprite and stays level when he tilts. Only a laser's 4 px core is deadly inside its 9 px glow, and only the middle 8 px of the 12 px alien beam. Rescue areas go the other way and are larger than the targets. A near-miss that looks like a miss is a miss, and a rescue that looks like it touched counts. This makes the game feel fair and tempts the player to fly close to danger.
 
-**5. The spawner proves every layout is possible.** At top speed a short gap scrolls past in about 0.3 seconds, so random placement could produce a laser open only at the top followed by one open only at the bottom. The rules in Level Generation stop this. I built them before any test failed, because unfair deaths would ruin the game.
+**5. The spawner proves every layout is possible.** At top speed a short gap scrolls past in about 0.3 seconds, so random placement could put a laser open only at the top right before one open only at the bottom. The rules in Level Generation prevent this. I had them built before any test failed, because unfair deaths would ruin the game.
 
-**6. The alien beam tracks, then locks.** The beam's warning line follows the player's height for the first part of the warning and then locks in place before firing. Tracking makes the beam feel aimed at the player, and locking gives them time to escape. The game also never fires a beam while a laser is near Rush, so the player only deals with one hazard at a time.
+**6. The alien beam tracks, then locks.** The warning line follows the player's height for the first part of the warning, then locks in place before the beam fires. Tracking makes the beam feel aimed at the player, and locking gives them time to escape. The game also never fires a beam while a laser is near Rush, so the player deals with one hazard at a time.
 
-**7. The taxi was moved to the street, and the riskier targets are worth more.** The first version of the burning taxi floated in a tractor bubble like the people, which didn't make sense for a car. I moved it onto the road and made the taxi and the alien pod worth +2, because they are harder to reach.
+**7. The taxi moved to the street, and the riskier targets are worth more.** In the first version the burning taxi floated in a tractor bubble like the people, which made no sense for a car. I moved it onto the road and made the taxi and the alien pod worth +2, since they are harder to reach.
 
-**8. Softer controls, accepting a slightly harder worst case.** After my first outside playtest showed that the controls were too sensitive on a touchscreen, I lowered the thrust from 2300 to 1900 and raised the dive-recovery boost from 2.0 to 2.4. I compared four sets of values with measurements before choosing. The softer thrust makes a full-speed dive at the highest difficulty slightly harder to pull out of. I accepted that rather than making late-game layouts emptier.
+**8. Softer controls, accepting a slightly harder worst case.** My first outside playtest showed that the controls were too sensitive on a touchscreen. After comparing measurements for four sets of values, I lowered the thrust from 2300 to 1900 and raised the dive-recovery boost from 2.0 to 2.4. With the softer thrust, a full-speed dive at the highest difficulty is slightly harder to pull out of. I accepted that instead of making the late-game layouts emptier.
 
-**9. Sound choices.** I left out a humming sound for the lasers, because many are on screen at once and it would get annoying. Pet rescues add a bark or a meow on top of the rescue chime, so the eight kinds sound different as well as look different.
+**9. Sound choices.** The lasers have no humming sound, because many are on screen at once and it would get annoying. Pet rescues play a bark or a meow on top of the rescue chime, so the eight kinds sound different as well as look different.
 
-Related screenshots are shown in Figures 17 and 18 in Appendix A.
+Figures 17 and 18 in Appendix A show related screenshots.
 
 ---
 
@@ -254,37 +254,37 @@ Related screenshots are shown in Figures 17 and 18 in Appendix A.
 
 ### Screens
 
-- **Title:** the game's name, Play, How to Play, SOUND (on/off) and RESET buttons, Quit (desktop only), and a stats bar with BEST, RUNS and LAST on a dark outlined bar so it stays readable over the street.
-- **How to Play:** eight short color-coded lines: white for controls, green for rescues, yellow for the +2 targets, red for hazards, and grey for pause and mute.
-- **Ready:** Rush hovers in place and "HOLD SPACE OR CLICK TO FLY" blinks, so the player starts the run when they are ready.
-- **HUD:** SAVED (the current score) and BEST, kept small so they don't cover the play area.
-- **Pause:** Resume, Restart, Main Menu and SOUND, opened with Esc or P.
-- **Game Over:** GAME OVER, PEOPLE SAVED, a blinking NEW BEST! when the record is broken, BEST, and Restart and Main Menu buttons, with "SPACE TO RESTART."
+- Title: the game's name; Play, How to Play, SOUND (on/off) and RESET buttons; Quit (desktop only); and a stats bar with BEST, RUNS and LAST on a dark outlined strip so it stays readable over the street.
+- How to Play: eight short color-coded lines, white for controls, green for rescues, yellow for the +2 targets, red for hazards, and grey for pause and mute.
+- Ready: Rush hovers in place while "HOLD SPACE OR CLICK TO FLY" blinks, so the player starts the run when they are ready.
+- HUD: SAVED (the current score) and BEST, kept small so they don't cover the play area.
+- Pause: Resume, Restart, Main Menu and SOUND, opened with Esc or P.
+- Game Over: GAME OVER, PEOPLE SAVED, a blinking NEW BEST! when the record is broken, BEST, Restart and Main Menu buttons, and "SPACE TO RESTART."
 
 ### UX Details
 
-- The Ready screen means a run never starts by surprise. The first fly press starts it, and a 0.15 s delay stops the Play click from also counting as that press.
-- The Game Over screen ignores input for 0.5 seconds, so a player still holding Space doesn't skip past their score. After that, Space restarts straight into the Ready screen, without the title.
+- A run never starts by surprise, because the Ready screen waits for the first fly press. A 0.15 s delay stops the click on Play from also counting as that press.
+- The Game Over screen ignores input for 0.5 seconds, so a player still holding Space doesn't skip past their score. After that, Space restarts straight into the Ready screen without going through the title.
 - The Game Over screen appears 0.8 seconds after the crash, so the player sees how they died.
 - Quit is hidden on the web build, where it would do nothing.
-- RESET asks "SURE?" and needs a second press within 3 seconds, so stats can't be wiped by accident.
-- The background keeps scrolling slowly on the title screen so it doesn't look frozen, and stops completely on a crash so the death reads clearly.
+- RESET asks "SURE?" and needs a second press within 3 seconds, so nobody wipes their stats by accident.
+- On the title screen the background keeps scrolling slowly so it doesn't look frozen. On a crash it stops completely so the death reads clearly.
 
 ### Accessibility and Usability
 
-- **One button:** the whole game is played with one input, which suits players with limited motor control or little gaming experience.
-- **Several input devices:** keyboard (three keys), mouse and touch all work for flying and the menus.
-- **Mute:** the M key and the SOUND button turn all audio on and off, and the setting is saved.
-- **Pause at any time** with Esc or P, which freezes the game, including any beam warning.
-- **Warnings before danger:** the alien beam is announced by a sign, a warning line, a faster blink when it locks, and a charging sound, so it is signalled by sight and by sound.
-- **A gentle start:** the first minute is slow and has no beams, which gives new players time to learn.
-- **Known limits:** I haven't checked the colors for colorblind players. The lasers are pink and the beam warning is red on a purple night sky, and the hazards are told apart by color more than by shape. There are no settings for game speed or text size.
+- The whole game is played with one input, which suits players with limited motor control or little gaming experience.
+- Keyboard (three keys), mouse and touch all work for flying and for the menus.
+- The M key and the SOUND button turn all audio on and off, and the setting is saved.
+- Esc or P pauses the game at any time and freezes everything, including a beam warning.
+- The alien beam is announced by a sign, a warning line, a faster blink when it locks and a charging sound, so the warning comes by sight and by sound.
+- The first minute is slow and has no beams, which gives new players time to learn.
+- Known limits: I haven't checked the colors for colorblind players. The lasers are pink and the beam warning is red on a purple night sky, and the hazards are told apart more by color than by shape. There are no settings for game speed or text size.
 
 ### How Feedback and Progression Communicate Performance
 
-During a run, the value of each rescue appears on the spot and the SAVED counter pops, so the player knows their score without looking away from Rush, and BEST beside it shows how close they are to their record. Progression shows through the speed itself, as the city scrolls faster and beams arrive more often. At the end, the Game Over screen compares the score with the best and celebrates a new record. Across sessions, the title screen's BEST, RUNS and LAST values show how the player is improving.
+During a run, each rescue's value appears where it happened and the SAVED counter pops, so the player knows their score without looking away from Rush. BEST sits next to it and shows how close they are to their record. Progression shows in the speed itself, as the city scrolls faster and beams come more often. At the end, the Game Over screen compares the score with the best and celebrates a new record. Across sessions, the BEST, RUNS and LAST values on the title screen show whether the player is improving.
 
-Screenshots of the screens are shown in Figures 19 and 20 in Appendix A.
+Figures 19 and 20 in Appendix A show the screens.
 
 ---
 
@@ -292,24 +292,24 @@ Screenshots of the screens are shown in Figures 19 and 20 in Appendix A.
 
 ### Visual and Aesthetic Direction
 
-The game uses pixel art at 480×270, scaled up without smoothing so every pixel stays sharp. The palette is a New York night: a deep purple sky, a skyline with lit windows, and a street of brownstones and asphalt at the bottom. Against this dark background the hazards and targets use bright colors that stand out: the lasers are hot pink with a white core and a magenta glow, the alien beam is green with a red warning line, the tractor bubbles are green, and the speech bubbles are white. A grey-purple mothership with chasing rim lights hangs over the skyline to set the scene. The UI uses the Public Pixel font in yellow, white, green and red.
+The game uses pixel art at 480×270, scaled up without smoothing so every pixel stays sharp. The palette is New York at night: a deep purple sky, a skyline with lit windows, and a street of brownstones and asphalt along the bottom. The hazards and targets use bright colors that stand out against the dark background. The lasers are hot pink with a white core and a magenta glow, the alien beam is green with a red warning line, the tractor bubbles are green and the speech bubbles are white. A grey-purple mothership with chasing rim lights hangs over the skyline to set the scene. The UI uses the Public Pixel font in yellow, white, green and red.
 
 ### Assets
 
-- **Background:** four layers from the City Parallax pixel art pack by Gustavo Saraiva (CC0), drawn at 2× and scrolled at different speeds for depth.
-- **Hero, rescue targets, street, laser emitters, icon and cover:** generated with ChatGPT from prompts I wrote for this project. AI "pixel art" isn't on a true pixel grid, so the hero and props were cleaned up with a script (`tools/art/depixel.py`) that finds the real grid, samples each cell and hardens the transparency. The rescue sprites were sliced and downscaled with a Godot tool script that keeps outlines crisp and aligns each character's frames on its feet.
-- **Drawn in code:** the mothership, the laser beams, the tractor bubbles, the speech bubbles and the alien saucer and beam. The free sprites I found for these were smooth, high-resolution art that clashed with the pixel style, and drawing them in code kept them on the pixel grid.
-- **Font:** Public Pixel by GGBotNet (CC0).
+- The background is four layers from the City Parallax pixel art pack by Gustavo Saraiva (CC0), drawn at 2× and scrolled at different speeds for depth.
+- The hero, rescue targets, street, laser emitters, icon and cover were generated with ChatGPT from prompts I wrote for this project. AI "pixel art" isn't on a true pixel grid, so the hero and props were cleaned up with a Python script written for this project that finds the real grid, samples each cell and hardens the transparency. A Godot tool script sliced and downscaled the rescue sprites, keeping the outlines crisp and lining up each character's frames on its feet.
+- The mothership, laser beams, tractor bubbles, speech bubbles and the alien saucer and beam are drawn in code. The free sprites I found for these were smooth, high-resolution art that clashed with the pixel style, and drawing them in code kept them on the pixel grid.
+- The font is Public Pixel by GGBotNet (CC0).
 
 ### Audio Direction
 
-The audio is 8-bit chiptune to match the pixel art. The music is two tracks by Juhani Junkala (CC0): a title track for the menus and a faster track during runs. The sound effects come from Junkala's 512-sound retro collection: a coin chime for +1 rescues and a double chime for +2, a looping engine sound while Rush flies, a hit when he crashes, a charging sound and a laser shot for the alien beam, a fanfare for NEW BEST!, and a click for every button. The cat meow and dog bark come from OpenGameArt (CC0); I trimmed them and gave them a light 8-bit crunch so they fit with the rest. The music is mixed quietly under the effects, and a small random pitch change stops repeated sounds from sounding identical.
+The audio is 8-bit chiptune to match the pixel art. The music is two tracks by Juhani Junkala (CC0): a title track for the menus and a faster one for runs. The sound effects come from Junkala's 512-sound retro collection. There is a coin chime for +1 rescues and a double chime for +2, a looping engine sound while Rush flies, a hit when he crashes, a charging sound and a laser shot for the alien beam, a fanfare for NEW BEST!, and a click on every button. The cat meow and dog bark come from OpenGameArt (CC0). I trimmed them and gave them a light 8-bit crunch so they fit with the rest. The music sits quietly under the effects, and a small random pitch change keeps repeated sounds from sounding identical.
 
 ### Level Design
 
-The level is made from the three patterns in Level Generation: a laser with a risky rescue, a safe arc of 2 to 4 targets, and a taxi on the street. Mixing them gives each run a rhythm of tense moments and easy rewards. Early on the screen feels open, with wide gaps, short lasers and no beams. By the third minute it is crowded and fast, with long lasers, targets tucked close to them and a beam every few seconds (the full values are in the Progression table). The fairness rules keep every layout possible, so the level gets harder without becoming unfair.
+The level is built from the three patterns in Level Generation: a laser with a risky rescue, a safe arc of 2 to 4 targets, and a taxi on the street. Mixing them gives each run a rhythm of tense moments and easy rewards. Early on the screen feels open, with wide gaps, short lasers and no beams. By the third minute it is crowded and fast, with long lasers, targets tucked close to them and a beam every few seconds (the full values are in the Progression table). The fairness rules keep every layout possible as the level gets harder.
 
-Art and level screenshots are shown in Figures 21 and 22 in Appendix A.
+Figures 21 and 22 in Appendix A show the art and level design.
 
 ---
 
@@ -317,24 +317,24 @@ Art and level screenshots are shown in Figures 21 and 22 in Appendix A.
 
 ### Revisions Before the Playtest
 
-Before anyone else played, I tested the game myself after each step of the plan (Sessions 1 to 8 in `PLAYTESTING.md`) and changed it based on what I found:
+Before anyone else played, I tested the game myself after each step of the plan (eight sessions, all recorded in my playtesting log) and changed it based on what I found:
 
-- **The hero was hard to keep in the air.** Thrust 1500 → 2300 px/s² and maximum rise speed 230 → 260 px/s. A full-speed fall now stopped in 233 ms instead of about 545 ms.
-- **The hero changed size between flying and falling.** The AI-generated frames had come out at different scales. I shrank the flying and hurt frames to match the falling one and made the hitbox smaller to fit.
-- **Some rescue targets near lasers couldn't be reached alive.** They passed the distance check but there was no safe path to them. I added the path check to the spawner, which only keeps a target if Rush can grab it and still get past the laser.
-- **The speed rose too fast, twice.** First I eased the speed curve (320 → 720 px/s over 150 s). It was still too fast, so I lowered the start to 220 px/s, the top to 650 px/s and stretched the ramp to 180 seconds.
-- **The burning taxi floated in a bubble.** I moved it onto the street and made it and the alien pod worth +2.
-- **The taxi was still impossible to grab** because Rush hit the street first. I extended its grab zone about 30 px above the roof.
-- **Getting back up after a dive was slow.** I added a recovery boost that doubles the thrust only while Rush is still falling.
-- **Some rescues didn't count even when Rush was close.** I made the grab areas larger (people and animals 14–15 → 19–20 px, the pod 19 → 25 px).
-- **The cat said "MEOW!"** I changed it to "MEW!" and kept "WOOF!" for the dog.
-- **The title stats were hard to read** over the street. I put them on a dark bar, showed my last score instead of the lifetime total, and added a RESET button.
+- The hero was hard to keep in the air. I raised the thrust from 1500 to 2300 px/s² and the maximum rise speed from 230 to 260 px/s. A full-speed fall then stopped in 233 ms instead of about 545 ms.
+- The hero changed size between flying and falling, because the AI-generated frames had come out at different scales. I shrank the flying and hurt frames to match the falling one and made the hitbox smaller to fit.
+- Some rescue targets near lasers couldn't be reached alive. They passed the distance check, but there was no safe path to them. I added the path check to the spawner, so it keeps a target only if Rush can grab it and still get past the laser.
+- The speed rose too fast, twice. First I eased the speed curve (320 to 720 px/s over 150 s). That was still too fast, so I lowered the start to 220 px/s and the top to 650 px/s, and stretched the ramp to 180 seconds.
+- The burning taxi floated in a bubble. I moved it onto the street and made it and the alien pod worth +2.
+- The taxi was still impossible to grab, because Rush hit the street first. I extended its grab zone about 30 px above the roof.
+- Climbing back up after a dive was slow. I added a recovery boost that doubles the thrust, but only while Rush is still falling.
+- Some rescues didn't count even when Rush was close. I made the grab areas larger: people and animals went from 14 or 15 px to 19 or 20 px, and the pod from 19 to 25 px.
+- The cat said "MEOW!" I changed it to "MEW!" and kept "WOOF!" for the dog.
+- The title stats were hard to read over the street. I put them on a dark bar, showed my last score instead of the lifetime total, and added a RESET button.
 
 ### A. Playtest Observations
 
-The first outside playtest was on November 30, 2026, with a classmate who played the web build on a phone (touch) and on a computer. It was the first time anyone besides me had played, and the first time the game was played on a touchscreen. **TODO(me):** add how the classmate got the build, whether they figured out the controls without my help, and any scores.
+The first outside playtest was on November 30, 2026. A classmate played the web build on a phone (touch) and on a computer. It was the first time anyone besides me had played the game, and the first time it was played on a touchscreen. **TODO(me):** add how the classmate got the build, whether they figured out the controls without my help, and any scores.
 
-The classmate's comments:
+The classmate said:
 
 - The game was "sensitive to touch."
 - "The acceleration was too quick," especially at the start.
@@ -342,13 +342,13 @@ The classmate's comments:
 
 ### B. Feedback Analysis
 
-"The acceleration was too quick" could have meant the scroll speed, but the speed had already been slowed twice and starts at only 220 px/s. Together with "sensitive to touch," it pointed to the hero's lift. On a touchscreen, a short tap is the normal input, and I measured that a 0.1-second tap from a hover lifted Rush 26 px, and he went from a full fall to a full climb in about 0.25 seconds. On a keyboard this felt responsive, but on a phone each tap made him jump.
+"The acceleration was too quick" could have meant the scroll speed. But the speed had already been slowed twice and starts at only 220 px/s, and next to "sensitive to touch," the comment pointed to the hero's lift. On a touchscreen a short tap is the normal input. I measured that a 0.1-second tap from a hover lifted Rush 26 px, and that he went from a full fall to a full climb in about 0.25 seconds. That felt responsive on a keyboard, but on a phone every tap made him jump.
 
-For the dog, I listened again and couldn't hear the bark either, so I measured the sound files. The bark and the rescue chime were starting at the same moment: a value in the code that looked like a delay was actually a small pitch change. The bark is only 0.28 seconds long and is loudest in its first 60 milliseconds, exactly where the chime is loudest, so the chime covered it. The meow has a second loud part after the chime ends, which is why the cat was easy to hear.
+For the dog, I listened again and couldn't hear the bark either, so I measured the sound files. The bark and the rescue chime started at the same moment, because a value in the code that looked like a delay was actually a small pitch change. The bark is only 0.28 seconds long and is loudest in its first 60 milliseconds, exactly where the chime is loudest, so the chime covered it. The meow has a second loud part after the chime ends, which is why the cat was easy to hear.
 
 ### C. Revisions
 
-**Softer thrust.** My first fix lowered the thrust to 1700 and the recovery boost to 1.4. Taps became much softer, but a test of the real spawner showed that pulling out of a dive was now too slow for the fastest layouts: at 180 seconds, 272 of 361 gaps couldn't be reached by a hero who was already falling at 200 px/s, compared with 3 before. Raising the boost to 1.8 still left 128 unreachable. I then compared four sets of values:
+**Softer thrust.** My first fix lowered the thrust to 1700 and the recovery boost to 1.4. Taps became much softer, but a test with the real spawner showed that pulling out of a dive was now too slow for the fastest layouts. At 180 seconds, a hero already falling at 200 px/s couldn't reach 272 of 361 gaps, compared with 3 before. Raising the boost to 1.8 still left 128 unreachable. I then compared four sets of values:
 
 | Version | Thrust | Recovery boost | Max rise | Result |
 |---|---|---|---|---|
@@ -357,13 +357,13 @@ For the dog, I listened again and couldn't hear the bark either, so I measured t
 | Rejected candidate | 2000 px/s² | 2.3 | 250 px/s | 0.1 s tap: 21 px; unreachable: 4/361 and 17/361 |
 | **Chosen** | **1900 px/s²** | **2.4** | **250 px/s** | **0.1 s tap: 19 px; unreachable: 4/361 and 33/361** |
 
-I chose 1900 / 2.4 / 250. Taps are about 25% smaller, the climb from a hover takes 0.26 s instead of 0.19 s so the start feels calmer, and pulling out of a dive stays almost as fast because the boost only applies while falling. All the candidates except 1700 had no unreachable gaps at 120 and 150 seconds. The trade-off I accepted is that at maximum difficulty, a full-speed dive is a little harder to recover from (33 of 361 cases instead of 5). The alternative was to make the spawner place lasers further apart, which would have made the late game emptier.
+I chose 1900 / 2.4 / 250. Taps are about 25% smaller, and the climb from a hover takes 0.26 s instead of 0.19 s, so the start feels calmer. Pulling out of a dive stays almost as fast, because the boost only applies while falling. Every candidate except 1700 left no gaps unreachable at 120 and 150 seconds. The trade-off is that at maximum difficulty a full-speed dive is a little harder to recover from (33 of 361 cases instead of 5). The other option was to have the spawner place lasers further apart, which would have made the late game emptier.
 
-**Audible dog bark.** The bark now plays 0.15 seconds after the chime, on a timer that pauses with the game, and its volume was raised from -1 dB to +2 dB. The cat is unchanged.
+**Audible dog bark.** The bark now plays 0.15 seconds after the chime, on a timer that pauses with the game, and its volume went up from -1 dB to +2 dB. The cat is unchanged.
 
 Both changes were tested and uploaded to itch.io the same day. **TODO(me):** add my own check of the new thrust on a phone and a PC, and of the bark on speakers and a phone.
 
-Before-and-after screenshots of these revisions are shown in Figures 23 to 25 in Appendix A. Figures 18 and 7 also show earlier revisions (the hero size fix and the taxi on the street).
+Figures 23 to 25 in Appendix A show these revisions before and after. Figures 18 and 7 show two earlier revisions, the hero size fix and the taxi on the street.
 
 ---
 
@@ -371,42 +371,42 @@ Before-and-after screenshots of these revisions are shown in Figures 23 to 25 in
 
 ### Development Process
 
-I planned the project in three phases: a playable version, then playtesting and iteration, then shipping. I broke the playable version into nine steps, in order of importance: project setup, hero movement, the scrolling background, lasers, rescue targets and scoring, the spawner, the difficulty ramp, menus and saving, and the web build. Each step ended with a "Check," a specific test it had to pass before I moved on, and its own commit. Hero movement came second because the whole game depends on how flying feels.
+I planned the project in three phases: a playable version, then playtesting and iteration, then shipping. The playable version was split into nine steps in order of importance: project setup, hero movement, the scrolling background, lasers, rescue targets and scoring, the spawner, the difficulty ramp, menus and saving, and the web build. Each step ended with a "Check," a specific test it had to pass before I moved on, and got its own commit. Hero movement came second because the whole game depends on how flying feels.
 
-After each step, the new feature was tested in three ways: a scripted test run in Godot, a separate testing agent that only reports problems, and my own hands-on play in the editor. I recorded decisions, problems and tuning changes in a development log as I went, and recorded every playtest in a playtesting log, which is where most of this document comes from.
+Each new feature was tested three ways: a scripted test run in Godot, a separate testing agent that only reports problems, and my own play in the editor. I kept a development log of decisions, problems and tuning changes as I went, and a playtesting log of every playtest. Most of this document comes from those two logs.
 
 The timeline was short. I planned and set up the project on November 26, gathered the art and audio on November 27 and 28, and built Steps 1 to 6 on November 28. Steps 7 to 9 and the sound came on November 29, along with four rounds of my own playtesting. On November 30 I ran the first outside playtest, made the fixes, uploaded the game to itch.io and tested it in a fresh browser. I was one to two days behind the original plan, so playtesting overlapped with building.
 
 ### What Went Well
 
-Building the game in small steps, each with a clear check, worked well. Every step left the game playable, so problems showed up early and were easy to trace to the last change. Testing each feature with scripts, a test agent and my own play caught many problems before a player would have seen them. Keeping the development log as I went meant I always knew why a value was set the way it was. The decision to make the spawner prove every layout is possible paid off: no playtest found an impossible laser gap. The game came together as I imagined it: a quick one-button game with a real choice in it.
+Building the game in small steps, each with a clear check, worked well. The game stayed playable after every step, so problems showed up early and were easy to trace to the last change. Testing each feature with scripts, a test agent and my own play caught many problems before a player could see them. Because I kept the development log as I went, I always knew why a value was set the way it was. Making the spawner prove every layout is possible meant that no playtest found an impossible laser gap. The finished game is what I set out to make: a quick one-button game with a real choice in it.
 
 ### Challenges and Solutions
 
-- **A gap in the street.** Godot's built-in parallax node didn't draw enough copies of my street tile, so a gap of up to 110 px opened at the right edge. I found it by sampling the road pixels over 40 frames, replaced the node with my own small scrolling layer that draws as many copies as the screen needs, and the same test then showed 0 gaps.
-- **Impossible layouts at high speed.** At top speed a gap between lasers passes in about 0.3 seconds, so two lasers with openings at opposite ends of the screen would be impossible. I caught this while designing the spawner and added the reachability rule. A separate checker that simulated six full two-minute runs with the hero's real physics found 0 failures.
-- **My test scripts deleted my real save file.** The scripts removed the save file to clean up after each run, which also wiped my own 12-run save. I changed the process so every test backs the save up first and restores it afterwards.
-- **OneDrive broke the web export.** I deleted and recreated the build folder inside my OneDrive folder, OneDrive treated it as a sync conflict and renamed it, and the next export failed. I now export into the existing folder without deleting it.
+- A gap in the street. Godot's built-in parallax node didn't draw enough copies of my street tile, so a gap of up to 110 px opened at the right edge. I found it by sampling the road pixels over 40 frames, then replaced the node with my own small scrolling layer that draws as many copies as the screen needs. The same test then showed 0 gaps.
+- Impossible layouts at high speed. At top speed a gap between lasers passes in about 0.3 seconds, so two lasers with openings at opposite ends of the screen couldn't be survived. I caught this while designing the spawner and added the reachability rule. A separate checker simulated six full two-minute runs with the hero's real physics and found 0 failures.
+- My test scripts deleted my real save file. They removed the save file to clean up after each run, which also wiped my own 12-run save. Now every test backs up the save first and restores it afterwards.
+- OneDrive broke the web export. I deleted and recreated the build folder inside my OneDrive folder, OneDrive treated it as a sync conflict and renamed it, and the next export failed. I now export into the existing folder without deleting it.
 
 ### Working with AI
 
 I used two AI tools. ChatGPT generated the sprites for the hero, the rescue targets, the street, the laser emitters, the icon and the cover from prompts written for this project. Its output wasn't true pixel art, so every image had to be cleaned up and resized before use.
 
-Claude Code wrote the GDScript to my specifications. I designed the game and made all the design and tuning decisions: the concept, the rescue variety, the controls, the difficulty values and the trade-offs. I gave Claude Code the plan for each step, reviewed and tested what it wrote, and told it what to change after each playtest. I also used it to find CC0 assets, run measurements and comparisons (for example, the four thrust candidates), and keep the documentation up to date. Two Claude Code agents helped check the work: one tested each feature and only reported problems, and one checked the documentation against the assignment rubric. AI output wasn't always right the first time. For example, my own playtest showed that some rescue targets were unreachable even though the first automated check passed, and the first thrust fix broke the late game, so I checked every change myself before keeping it.
+Claude Code wrote the GDScript to my specifications. I designed the game and made all the design and tuning decisions, including the concept, the rescue variety, the controls, the difficulty values and the trade-offs. I gave Claude Code the plan for each step, reviewed and tested what it wrote, and told it what to change after each playtest. I also used it to find CC0 assets, run measurements and comparisons such as the four thrust candidates, and keep the documentation up to date. Two Claude Code agents helped check the work: one tested each feature and only reported problems, and the other checked the documentation against the assignment rubric. The AI wasn't always right the first time. My own playtest found rescue targets that couldn't be reached even though the first automated check had passed, and the first thrust fix broke the late game, so I checked every change myself before keeping it.
 
 ### What I Would Do Next
 
-- Check the game for colorblind players and give the lasers and the beam a different shape as well as a different color.
+- Check the game for colorblind players, and give the lasers and the beam different shapes as well as different colors.
 - Add the power-up I planned but didn't build: an energy meter and a shield.
 - Add more hazards, such as alien drones, and more rescue kinds.
-- Add a short tutorial run for first-time players, and a setting for game speed.
-- Run more outside playtests, especially on phones, and tune the late game from them.
+- Add a short tutorial run for first-time players and a game speed setting.
+- Run more outside playtests, especially on phones, and tune the late game from what they show.
 
 ---
 
 ## Sources and Assistance
 
-All third-party art, audio and fonts in the game are CC0 (public domain). I checked the license on each source page before using it. The full list, including which files were modified and how, is in `docs/CREDITS.md` in the source files.
+All the third-party art, audio and fonts in the game are CC0 (public domain), and I checked the license on each source page before using it.
 
 ### Art Assets
 
@@ -434,18 +434,18 @@ All third-party art, audio and fonts in the game are CC0 (public domain). I chec
 
 ### AI Assistance
 
-- **ChatGPT image generation (OpenAI):** generated the hero, the rescue-target sprites, the street strip, the laser emitters, the icon and the itch.io cover from prompts written for this project. I cleaned up and resized every image before using it.
-- **ChatGPT (OpenAI), text:** wrote a prompt for finding sound effects, which I passed to Claude Code. Its suggested file paths were not used.
-- **Claude Code (Anthropic):** I designed the game and made all the design and tuning decisions. Claude Code wrote the GDScript to my specifications, and I directed, reviewed, tuned and tested it. It also helped with planning, finding CC0 assets, processing the AI art into pixel sprites, choosing and trimming the sound files, running tests and measurements, generating the itch.io page background from the game's own art, and keeping the documentation up to date.
+- ChatGPT image generation (OpenAI) generated the hero, the rescue-target sprites, the street strip, the laser emitters, the icon and the itch.io cover from prompts written for this project. I cleaned up and resized every image before using it.
+- ChatGPT (OpenAI), used for text, wrote a prompt for finding sound effects, which I passed to Claude Code. I didn't use its suggested file paths.
+- Claude Code (Anthropic): I designed the game and made all the design and tuning decisions. Claude Code wrote the GDScript to my specifications, and I directed, reviewed, tuned and tested it. It also helped with planning, finding CC0 assets, processing the AI art into pixel sprites, choosing and trimming the sound files, running tests and measurements, generating the itch.io page background from the game's own art, and keeping the documentation up to date.
 
 ### Tools
 
-- **Godot Engine 4.7** (MIT license): game engine and web export.
-- **Git and GitHub:** version control.
-- **`tools/art/depixel.py`** and **`tools/art/slice_civilians.gd`:** scripts written for this project to turn the AI images into clean pixel sprites.
-- **Playwright with Chromium:** testing the web build and the live itch.io page in a fresh browser.
-- **A local Godot MCP bridge** (carried over from the Collect the Coins lab): project automation.
-- **itch.io:** hosting the game for the class jam.
+- Godot Engine 4.7 (MIT license), the game engine, also used for the web export.
+- Git and GitHub for version control.
+- Two scripts written for this project, one in Python and one in Godot, to turn the AI images into clean pixel sprites.
+- Playwright with Chromium, for testing the web build and the live itch.io page in a fresh browser.
+- A local Godot MCP bridge, carried over from the Collect the Coins lab, for project automation.
+- itch.io, which hosts the game for the class jam.
 
 ---
 
@@ -474,22 +474,22 @@ Anthropic. *Claude Code*. Anthropic, claude.com/claude-code.
 ## Appendix A: Screenshots
 
 ![Figure 1](art/itch_cover.png)
-*Figure 1: The cover art, with Rush flying over the city and the game's title.*
+*Figure 1: The cover art, with Rush flying over the city under the game's title.*
 
 ![Figure 2](screenshots/2026-11-30_itch_title.png)
 *Figure 2: The title screen, with Play, How to Play, SOUND and RESET, and the BEST / RUNS / LAST stats bar.*
 
 ![Figure 3](screenshots/2026-11-30_itch_gameplay_pets.png)
-*Figure 3: Core gameplay: Rush flying toward pets in tractor bubbles, with a laser zapper nearby.*
+*Figure 3: Core gameplay. Rush flies toward pets in tractor bubbles, with a laser zapper nearby.*
 
 ![Figure 4](screenshots/2026-11-30_gameplay_loop.png)
 *Figure 4: The gameplay loop: Title, Ready, Playing (with rescues and pausing), Crash and Game Over, then back to Ready or the Title.*
 
 ![Figure 5](screenshots/2026-11-28_hero_movement.png)
-*Figure 5: Hero movement: Rush rising, with his sprite tilted and the thrust trail showing.*
+*Figure 5: Hero movement. Rush rises with his sprite tilted and the thrust trail showing.*
 
 ![Figure 6](screenshots/2026-11-29_rescue_kinds.png)
-*Figure 6: All eight rescue kinds in the game (an early version, with the taxi still floating in a bubble).*
+*Figure 6: All eight rescue kinds, in an early version with the taxi still floating in a bubble.*
 
 ![Figure 7](screenshots/2026-11-29_taxi_on_street.png)
 *Figure 7: The burning taxi parked on the street, worth +2.*
@@ -504,28 +504,28 @@ Anthropic. *Claude Code*. Anthropic, claude.com/claude-code.
 *Figure 10: The alien beam firing across the screen.*
 
 ![Figure 11](screenshots/2026-11-28_spawner.png)
-*Figure 11: A layout from the spawner: two diagonal zappers, each with a risky rescue target nearby.*
+*Figure 11: A layout from the spawner, with two diagonal zappers and a risky rescue target near each.*
 
 ![Figure 12](screenshots/2026-11-29_step8_hud_popup.png)
 *Figure 12: The HUD (SAVED and BEST) and a "+1" rescue popup.*
 
 ![Figure 13](screenshots/2026-11-29_web_reload_saved.png)
-*Figure 13: The title screen after a browser reload, showing that the best score and stats were saved.*
+*Figure 13: The title screen after a browser reload, with the best score and stats still saved.*
 
 ![Figure 14](screenshots/2026-11-30_itch_gameplay_zapper.png)
-*Figure 14: The early game: slow speed, wide gaps and one laser at a time.*
+*Figure 14: The early game, with slow speed, wide gaps and one laser at a time.*
 
 ![Figure 15](screenshots/2026-11-30_late_game.png)
-*Figure 15: The late game, 127 seconds into a run: the city scrolls at about 500 px/s, with longer lasers and a rescue target right in Rush's path. (Captured from a scripted test run with the score display hidden.)*
+*Figure 15: The late game, 127 seconds into a run. The city scrolls at about 500 px/s, the lasers are longer, and a rescue target sits right in Rush's path. (Captured from a scripted test run with the score display hidden.)*
 
 ![Figure 16](screenshots/2026-11-30_itch_gameover.png)
 *Figure 16: The Game Over screen with PEOPLE SAVED, NEW BEST! and BEST.*
 
 ![Figure 17](screenshots/2026-11-28_art_mockup.png)
-*Figure 17: The art mockup at 480×270 that I used to choose the game's resolution.*
+*Figure 17: The 480×270 art mockup I used to choose the game's resolution.*
 
 ![Figure 18](screenshots/2026-11-28_hero_size_fix.png)
-*Figure 18: The hero size fix. Top row before (flying on the left, falling on the right, at different sizes); bottom row after (the same size).*
+*Figure 18: The hero size fix. The top row is before, with flying on the left and falling on the right at different sizes. The bottom row is after, at the same size.*
 
 ![Figure 19](screenshots/2026-11-29_step8_howto.png)
 *Figure 19: The How to Play screen.*
@@ -540,13 +540,13 @@ Anthropic. *Claude Code*. Anthropic, claude.com/claude-code.
 *Figure 22: An early version of the rescue targets, with HELP! bubbles and tractor bubbles, next to a vertical laser.*
 
 ![Figure 23](screenshots/2026-11-29_step8_title.png)
-*Figure 23: The title screen before my web playtest. Compare with Figure 2, which added the SOUND and RESET buttons and the readable stats bar.*
+*Figure 23: The title screen before my web playtest. Figure 2 shows the later version, with the SOUND and RESET buttons and the readable stats bar.*
 
 ![Figure 24](screenshots/2026-11-30_thrust_before_after.png)
-*Figure 24: Thrust before and after the outside playtest. Left: a 0.1 s tap now lifts Rush 19 px instead of 26 px. Right: when holding fly from a full-speed fall, the fall still stops just as fast (about 0.08 s), and only the climb after that is gentler. Computed with the game's movement code at 60 frames per second.*
+*Figure 24: Thrust before and after the outside playtest. Left: a 0.1 s tap now lifts Rush 19 px instead of 26 px. Right: holding fly from a full-speed fall still stops the fall just as fast (about 0.08 s), and only the climb after that is gentler. Computed with the game's movement code at 60 frames per second.*
 
 ![Figure 25](screenshots/2026-11-30_bark_timing.png)
-*Figure 25: Dog bark timing before and after, measured from the game's sound files at their in-game volumes. Before, the bark's loudest part was hidden under the rescue chime. After, the bark starts 0.15 s later and 3 dB louder, once the chime has faded.*
+*Figure 25: Dog bark timing before and after, measured from the game's sound files at their in-game volumes. Before, the loudest part of the bark was hidden under the rescue chime. After, the bark starts 0.15 s later and 3 dB louder, once the chime has faded.*
 
 ![Figure 26](screenshots/2026-11-30_itch_page.png)
 *Figure 26: The game's page on itch.io.*
@@ -568,11 +568,19 @@ Anthropic. *Claude Code*. Anthropic, claude.com/claude-code.
 | Person in an alien pod | +2 | Next to a laser only (15% of risky targets) | Double chime |
 | Burning taxi | +2 | Parked on the street, 12% of patterns, only if reachable | Double chime |
 
-Grab areas: 19–20 px radius for people and animals, 25 px for the pod, and a 62×70 px zone for the taxi that reaches about 30 px above its roof. In a seeded two-minute test run the spawner placed 35 vendors, 28 kids, 21 office workers, 21 grandmas, 17 dogs, 14 cats, 9 pods and 8 taxis.
+The grab areas are a 19 to 20 px radius for people and animals, 25 px for the pod, and a 62×70 px zone for the taxi that reaches about 30 px above its roof. In a seeded two-minute test run, the spawner placed 35 vendors, 28 kids, 21 office workers, 21 grandmas, 17 dogs, 14 cats, 9 pods and 8 taxis.
 
 ### Difficulty Ramp
 
-The full difficulty ramp is in the Progression table under Rules, Challenge, and Progression. Risky targets also move closer to the lasers as the run goes on, from 70–130 px away at the start to 55–95 px at 180 seconds.
+| Time into run | Scroll speed | Gaps | Zapper length | Risky-pattern chance | Beams |
+|---|---|---|---|---|---|
+| 0 s | 220 px/s | 280–380 px | 60–95 px | 50% | None until 25 s |
+| 30 s | 261 px/s | Shrinking | Growing | Rising | Every 9–13 s, 1.4 s warning, 0.5 s fire |
+| 60 s | 323 px/s | Shrinking | Growing | Rising | More frequent |
+| 120 s | 473 px/s | Shrinking | Growing | Rising | More frequent, shorter warning |
+| 180 s and after | 650 px/s | 170–250 px | 90–135 px | 78% | Every 4.5–7 s, 0.9 s warning, 0.65 s fire |
+
+Risky targets also move closer to the lasers as the run goes on, from 70 to 130 px away at the start to 55 to 95 px at 180 seconds.
 
 ---
 
